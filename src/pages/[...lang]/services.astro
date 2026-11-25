@@ -1,0 +1,76 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { processSteps, services } from "../../data/profile";
+import { icon } from "../../lib/icons";
+import { getLang, langPaths, pick, tr } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    title: "Layanan",
+    meta: "Layanan pengembangan web, sistem informasi, mentoring, dan konsultasi IT.",
+    eyebrow: "Layanan",
+    heading: "Solusi digital dari ide hingga rilis",
+    text: "Mulai dari pengembangan aplikasi hingga pendampingan teknis, saya membantu mewujudkan kebutuhan Anda menjadi produk yang berjalan dan berdampak.",
+    process: { eyebrow: "Proses", title: "Cara saya bekerja" },
+  },
+  en: {
+    title: "Services",
+    meta: "Web development, information systems, mentoring, and IT consulting services.",
+    eyebrow: "Services",
+    heading: "Digital solutions from idea to launch",
+    text: "From application development to technical mentoring, I help turn your needs into a product that runs and makes an impact.",
+    process: { eyebrow: "Process", title: "How I work" },
+  },
+});
+---
+
+<Layout title={c.title} description={c.meta}>
+  <PageHeader eyebrow={c.eyebrow} title={c.heading} description={c.text} />
+
+  <section class="container-page">
+    <div data-stagger class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {
+        services.map((s) => (
+          <article class="card spotlight lift group flex flex-col p-6 sm:p-8">
+            <span class="icon-pop inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <Fragment set:html={icon(s.icon, "h-5 w-5")} />
+            </span>
+            <h2 class="mt-6 text-xl font-semibold tracking-tight">{tr(s.title, lang)}</h2>
+            <p class="mt-2 leading-relaxed text-muted">{tr(s.description, lang)}</p>
+            <ul class="mt-6 space-y-2.5 border-t border-line pt-6">
+              {s.features.map((f) => (
+                <li class="flex items-start gap-3 text-sm">
+                  <Fragment set:html={icon("Check", "mt-0.5 h-4 w-4 shrink-0 text-accent")} />
+                  {tr(f, lang)}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container-page mt-24">
+    <SectionHeading eyebrow={c.process.eyebrow} title={c.process.title} />
+    <ol data-stagger class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        processSteps.map((step, i) => (
+          <li class="card spotlight lift group p-6">
+            <span class="text-gradient font-mono text-2xl font-semibold">{String(i + 1).padStart(2, "0")}</span>
+            <h3 class="mt-4 font-medium">{tr(step.title, lang)}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{tr(step.description, lang)}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <CtaBanner />
+</Layout>

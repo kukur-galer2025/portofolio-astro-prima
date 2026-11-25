@@ -1,0 +1,154 @@
+---
+import { navItems, profile } from "../data/profile";
+import { icon } from "../lib/icons";
+import { getLang, localize, stripLang, switchLang, tr } from "../i18n";
+import { useT } from "../i18n/ui";
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const other = lang === "id" ? "en" : "id";
+const path = stripLang(Astro.url.pathname);
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+const mobileItems = [...navItems, { label: t("nav.contact"), href: "/contact" }];
+---
+
+<header
+  id="site-header"
+  style="view-transition-name: site-header"
+  class="sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-200 data-elevated:border-line data-elevated:bg-bg/85 data-elevated:backdrop-blur-md"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={localize("/", lang)} class="group flex shrink-0 items-center gap-2.5" aria-label={t("nav.home")}>
+      <span class="icon-pop flex h-8 w-8 items-center justify-center rounded-lg bg-fg font-mono text-xs font-semibold text-bg">PD</span>
+      <span class="text-sm font-semibold tracking-tight">{profile.shortName}</span>
+    </a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label={t("nav.main")}>
+      {
+        navItems.map((item) => (
+          <a
+            href={localize(item.href, lang)}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "relative isolate rounded-full px-3.5 py-2 text-sm transition-colors",
+              isActive(item.href) ? "font-medium text-fg" : "text-muted hover:bg-surface-2/60 hover:text-fg",
+            ]}
+          >
+            {/* Named for view transitions so the pill slides between pages */}
+            {isActive(item.href) && (
+              <span aria-hidden="true" class="absolute inset-0 -z-10 rounded-full bg-surface-2" style="view-transition-name: nav-pill" />
+            )}
+            {tr(item.label, lang)}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={switchLang(Astro.url, other)}
+        hreflang={other}
+        lang={other}
+        title={t("nav.langSwitch")}
+        aria-label={t("nav.langSwitch")}
+        class="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line px-3 font-mono text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      >
+        <Fragment set:html={icon("Languages", "h-3.5 w-3.5")} />
+        {other.toUpperCase()}
+      </a>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={t("nav.theme")}
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      >
+        <Fragment set:html={icon("Moon", "h-4 w-4 dark:hidden")} />
+        <Fragment set:html={icon("Sun", "hidden h-4 w-4 dark:block")} />
+      </button>
+      <a href={localize("/contact", lang)} class="btn-primary hidden shrink-0 py-2! sm:inline-flex">{t("cta")}</a>
+      <button
+        type="button"
+        data-menu-toggle
+        data-label-open={t("nav.menuOpen")}
+        data-label-close={t("nav.menuClose")}
+        aria-label={t("nav.menuOpen")}
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        class="group inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-fg lg:hidden"
+      >
+        <Fragment set:html={icon("Menu", "h-4 w-4 group-aria-expanded:hidden")} />
+        <Fragment set:html={icon("X", "hidden h-4 w-4 group-aria-expanded:block")} />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" hidden class="border-t border-line lg:hidden" aria-label={t("nav.mobile")}>
+    <div class="container-page flex flex-col py-3">
+      {
+        mobileItems.map((item) => (
+          <a
+            href={localize(item.href, lang)}
+            class:list={[
+              "rounded-lg px-3 py-3 text-[15px]",
+              isActive(item.href) ? "bg-surface-2 font-medium text-fg" : "text-muted",
+            ]}
+          >
+            {tr(item.label, lang)}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<script>
+  // Re-bound on every page because the header is swapped by the client router.
+  document.addEventListener("astro:page-load", () => {
+    const header = document.getElementById("site-header");
+    const menu = document.getElementById("mobile-nav");
+    const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+    if (!header || !menu || !menuBtn || !themeBtn) return;
+
+    const setElevated = () => header.toggleAttribute("data-elevated", window.scrollY > 8 || !menu.hidden);
+    const setMenu = (open: boolean) => {
+      menu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen) ?? "");
+      setElevated();
+    };
+
+    // Window/document listeners outlive the swapped header, so remove them before the next page.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onBreakpoint = () => desktop.matches && setMenu(false);
+
+    setElevated();
+    window.addEventListener("scroll", setElevated, { passive: true });
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onBreakpoint);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        window.removeEventListener("scroll", setElevated);
+        document.removeEventListener("keydown", onKey);
+        desktop.removeEventListener("change", onBreakpoint);
+      },
+      { once: true }
+    );
+
+    menuBtn.addEventListener("click", () => setMenu(Boolean(menu.hidden)));
+
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      const w = window as Window & { __setTheme?: (t: string) => void };
+      if (w.__setTheme) w.__setTheme(next);
+      else document.documentElement.dataset.theme = next;
+    });
+  });
+</script>

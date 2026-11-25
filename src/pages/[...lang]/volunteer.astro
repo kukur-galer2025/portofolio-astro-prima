@@ -1,0 +1,78 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import { volunteerItems } from "../../data/profile";
+import { icon } from "../../lib/icons";
+import { formatDate } from "../../lib/period";
+import { getLang, langPaths, pick, tr } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    meta: "Pengalaman kepanitiaan dan organisasi Prima Dzaky Hibatulloh.",
+    eyebrow: "Kepanitiaan",
+    heading: "Volunteer & organisasi",
+    text: "Kontribusi aktif sebagai panitia dalam rangkaian kegiatan nasional bersama ASASI, IndoCEISS, dan organisasi lainnya.",
+    view: "Lihat sertifikat",
+  },
+  en: {
+    meta: "Event committee and organisational experience of Prima Dzaky Hibatulloh.",
+    eyebrow: "Committees",
+    heading: "Volunteering & organisations",
+    text: "Active committee work across national events with ASASI, IndoCEISS, and other organisations.",
+    view: "View certificate",
+  },
+});
+---
+
+<Layout title="Volunteer" description={c.meta}>
+  <PageHeader eyebrow={`${c.eyebrow} · ${volunteerItems.length}`} title={c.heading} description={c.text} />
+  <section class="container-page">
+    <div data-stagger class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        volunteerItems.map((item) => (
+          <a href={encodeURI(item.file)} target="_blank" rel="noopener noreferrer" class="card spotlight lift group flex flex-col overflow-hidden">
+            <div class="relative aspect-4/3 overflow-hidden border-b border-line bg-surface-2">
+              <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-subtle">
+                <Fragment set:html={icon("FileText", "h-7 w-7")} />
+                <span class="font-mono text-[11px] tracking-wider">PDF</span>
+              </div>
+              <iframe
+                hidden
+                data-pdf-src={`${encodeURI(item.file)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                title={tr(item.title, lang)}
+                loading="lazy"
+                tabindex="-1"
+                aria-hidden="true"
+                class="pointer-events-none absolute -inset-2.5 h-[calc(100%+20px)] w-[calc(100%+20px)] border-0"
+              />
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <p class="font-mono text-xs text-subtle">{formatDate(item.date, lang)}</p>
+              <h3 class="mt-2 leading-snug font-medium">{tr(item.title, lang)}</h3>
+              <p class="mt-1 text-sm text-muted">{tr(item.organizer, lang)}</p>
+              <span class="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-muted group-hover:text-accent">
+                {c.view} <Fragment set:html={icon("ArrowUpRight", "h-3.5 w-3.5")} />
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { canPreviewPdf } from "../../lib/media";
+
+  // Only attach PDF previews where the browser can render them inline (not on most phones).
+  document.addEventListener("astro:page-load", () => {
+    if (!canPreviewPdf()) return;
+    document.querySelectorAll<HTMLIFrameElement>("iframe[data-pdf-src]").forEach((frame) => {
+      frame.src = frame.dataset.pdfSrc!;
+      frame.hidden = false;
+    });
+  });
+</script>

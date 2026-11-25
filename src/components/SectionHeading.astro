@@ -1,0 +1,31 @@
+---
+import { icon } from "../lib/icons";
+import { getLang, localize } from "../i18n";
+import { useT } from "../i18n/ui";
+
+const lang = getLang(Astro.url);
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { eyebrow, title, description, href, linkLabel = useT(lang)("seeAll") } = Astro.props;
+---
+
+<div data-reveal class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div class="max-w-2xl">
+    <p class="eyebrow">{eyebrow}</p>
+    <h2 class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+    {description && <p class="mt-2 text-pretty text-muted">{description}</p>}
+  </div>
+  {
+    href && (
+      <a href={localize(href, lang)} class="link-arrow shrink-0">
+        {linkLabel} <Fragment set:html={icon("ArrowRight")} />
+      </a>
+    )
+  }
+</div>

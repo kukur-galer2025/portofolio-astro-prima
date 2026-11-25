@@ -1,0 +1,55 @@
+---
+import { getImage } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import CertificateGallery from "../../components/CertificateGallery.svelte";
+import { getCertificates, type Certificate } from "../../lib/sanity";
+import { isImageUrl } from "../../lib/media";
+import { getLang, langPaths, pick } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    title: "Sertifikat & Pencapaian",
+    meta: "Sertifikasi, penghargaan, dan pencapaian Prima Dzaky Hibatulloh.",
+    eyebrow: "Sertifikat",
+    heading: "Sertifikat & pencapaian",
+    text: "Bukti pembelajaran berkelanjutan — sertifikasi teknis, pengembangan profesional, dan penghargaan yang pernah saya raih.",
+  },
+  en: {
+    title: "Certificates & Achievements",
+    meta: "Certifications, awards, and achievements of Prima Dzaky Hibatulloh.",
+    eyebrow: "Certificates",
+    heading: "Certificates & achievements",
+    text: "Evidence of continuous learning — technical certifications, professional development, and awards I've earned.",
+  },
+});
+
+const raw = await getCertificates();
+
+// Build small WebP thumbnails for image certificates. Sanity's images CDN can resize on the fly,
+// but images uploaded as plain files (cdn.sanity.io/files/…) can't — those are optimised here.
+const certificates: Certificate[] = await Promise.all(
+  raw.map(async (c) => {
+    if (!c.fileUrl || !isImageUrl(c.fileUrl)) return c;
+    if (c.fileUrl.includes("/images/")) return { ...c, thumbUrl: `${c.fileUrl}?w=640&q=70&fm=webp` };
+    try {
+      const img = await getImage({ src: c.fileUrl, inferSize: true, width: 640, format: "webp", quality: 70 });
+      return { ...c, thumbUrl: img.src };
+    } catch (error) {
+      console.warn(`[achievements] thumbnail gagal untuk "${c.title}":`, error);
+      return { ...c, thumbUrl: c.fileUrl };
+    }
+  })
+);
+---
+
+<Layout title={c.title} description={c.meta}>
+  <PageHeader eyebrow={`${c.eyebrow} · ${certificates.length}`} title={c.heading} description={c.text} />
+  <section data-reveal class="container-page">
+    <!-- Server-rendered first, then hydrated so filters/search work -->
+    <CertificateGallery client:load certificates={certificates} lang={lang} />
+  </section>
+</Layout>

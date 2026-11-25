@@ -1,0 +1,51 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getProjects } from "../../lib/sanity";
+import { getLang, langPaths, pick } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    title: "Proyek",
+    meta: "Kumpulan aplikasi web dan sistem informasi yang dibangun oleh Prima Dzaky.",
+    eyebrow: "Proyek",
+    heading: "Karya yang pernah saya bangun",
+    text: "Aplikasi web, sistem informasi, dan platform digital yang dibuat untuk menyelesaikan masalah nyata klien dan institusi.",
+    empty: "Belum ada proyek yang ditambahkan.",
+  },
+  en: {
+    title: "Projects",
+    meta: "Web applications and information systems built by Prima Dzaky.",
+    eyebrow: "Projects",
+    heading: "Things I've built",
+    text: "Web applications, information systems, and digital platforms built to solve real problems for clients and institutions.",
+    empty: "No projects have been added yet.",
+  },
+});
+
+const projects = await getProjects(undefined, lang);
+---
+
+<Layout title={c.title} description={c.meta}>
+  <PageHeader eyebrow={`${c.eyebrow} · ${projects.length}`} title={c.heading} description={c.text} />
+  <section class="container-page">
+    {
+      projects.length > 0 ? (
+        <div data-stagger class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState>{c.empty}</EmptyState>
+      )
+    }
+  </section>
+  <CtaBanner />
+</Layout>

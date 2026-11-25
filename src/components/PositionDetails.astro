@@ -1,0 +1,53 @@
+---
+import type { Position } from "../data/profile";
+import { icon } from "../lib/icons";
+import { getLang, tr } from "../i18n";
+import { useT } from "../i18n/ui";
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+
+interface Props {
+  position: Position;
+  /** Clamp the description to two lines with a "lainnya" toggle. */
+  compact?: boolean;
+}
+const { position, compact = false } = Astro.props;
+const description = position.description && tr(position.description, lang);
+const skills = position.skills ?? [];
+---
+
+{
+  description &&
+    (compact ? (
+      <div class="mt-3">
+        <p data-clamp class="line-clamp-2 text-sm leading-relaxed text-muted">
+          {description}
+        </p>
+        <button
+          type="button"
+          data-clamp-toggle
+          data-label-more={t("more")}
+          data-label-less={t("less")}
+          aria-expanded="false"
+          hidden
+          class="mt-1 text-sm font-medium text-subtle underline-offset-4 hover:text-fg hover:underline"
+        >
+          {t("more")}
+        </button>
+      </div>
+    ) : (
+      <p class="mt-3 text-[15px] leading-relaxed text-pretty text-muted">{description}</p>
+    ))
+}
+
+{
+  skills.length > 0 && (
+    <div class="mt-3 flex flex-wrap items-center gap-1.5">
+      <span class="mr-0.5 text-subtle" title={t("skills")} set:html={icon("Gem", "h-3.5 w-3.5")} />
+      {skills.map((s) => (
+        <span class="tag">{s}</span>
+      ))}
+    </div>
+  )
+}

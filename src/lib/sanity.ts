@@ -1,0 +1,113 @@
+import { createClient } from "@sanity/client";
+import { projectDescriptionsEn, projectFallbacks } from "../data/projectFallbacks";
+
+export const sanity = createClient({
+  projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || "ijthr5am",
+  dataset: import.meta.env.PUBLIC_SANITY_DATASET || "production",
+  apiVersion: "2026-09-26",
+  // Content is fetched once at build time: skip the CDN cache so a rebuild right after editing gets fresh data.
+  useCdn: false,
+});
+
+export type Project = {
+  _id: string;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+  techStack?: string[];
+  demoLink?: string;
+  githubLink?: string;
+};
+
+export type Certificate = {
+  _id: string;
+  title: string;
+  issuer?: string;
+  category?: string;
+  fileUrl?: string;
+  /** Optimised preview (images only), filled in at build time. */
+  thumbUrl?: string;
+};
+
+/** Never throws: a CMS hiccup degrades to an empty section instead of a failed build. */
+async function safeFetch<T>(query: string, fallback: T): Promise<T> {
+  try {
+    return (await sanity.fetch<T>(query)) ?? fallback;
+  } catch (error) {
+    console.error("[sanity] fetch failed:", error);
+    return fallback;
+  }
+}
+
+/** Projects, newest first. With lang "en", descriptions come from projectDescriptionsEn when available. */
+export async function getProjects(limit?: number, lang: "id" | "en" = "id") {
+  const slice = limit ? `[0...${limit}]` : "";
+  const projects = await safeFetch<Project[]>(
+    `*[_type == "project"] | order(_createdAt desc)${slice} {
+      _id, title, description, "imageUrl": image.asset->url, techStack, demoLink, githubLink
+    }`,
+    []
+  );
+  const localized = projects
+    .map(withFallback)
+    .map((p) => (lang === "en" && projectDescriptionsEn[p.title] ? { ...p, description: projectDescriptionsEn[p.title] } : p));
+  return Promise.all(localized.map(hideDeadDemo));
+}
+
+const demoStatus = new Map<string, Promise<boolean>>();
+
+/** True unless the demo site answers with a server error or not at all (checked once per build). */
+function isDemoUp(url: string): Promise<boolean> {
+  if (!demoStatus.has(url)) {
+    demoStatus.set(
+      url,
+      fetch(url, { redirect: "follow", signal: AbortSignal.timeout(10_000), headers: { "user-agent": "Mozilla/5.0 (portfolio link check)" } })
+        .then((res) => {
+          res.body?.cancel();
+          return res.status < 500;
+        })
+        .catch(() => false)
+    );
+  }
+  return demoStatus.get(url)!;
+}
+
+/** Don't send visitors to a demo that's currently down (e.g. 502); it reappears on the next build once it's back. */
+async function hideDeadDemo(p: Project): Promise<Project> {
+  if (!p.demoLink || (await isDemoUp(p.demoLink))) return p;
+  console.warn(`[projects] demo sedang tidak bisa diakses, link disembunyikan: ${p.title} (${p.demoLink})`);
+  return { ...p, demoLink: undefined };
+}
+
+/** Fills fields that are still empty in Sanity from src/data/projectFallbacks.ts (Sanity always wins). */
+function withFallback(p: Project): Project {
+  const f = projectFallbacks[p.title];
+  if (!f) return p;
+  return {
+    ...p,
+    description: p.description || f.description,
+    techStack: p.techStack?.length ? p.techStack : f.techStack,
+    demoLink: f.fixDemoLink && p.demoLink === f.fixDemoLink.from ? f.fixDemoLink.to : p.demoLink,
+  };
+}
+
+export function getCertificates() {
+  return safeFetch<Certificate[]>(
+    `*[_type == "certificate"] | order(title asc) {
+      _id, title, issuer, category, "fileUrl": coalesce(file.asset->url, image.asset->url)
+    }`,
+    []
+  );
+}
+
+export function getCounts() {
+  return safeFetch<{ projects: number; certificates: number }>(
+    `{ "projects": count(*[_type == "project"]), "certificates": count(*[_type == "certificate"]) }`,
+    { projects: 0, certificates: 0 }
+  );
+}
+
+/** Sanity CDN image params (ignored on non-image file URLs). */
+export function sanityImage(url: string, width = 800) {
+  return `${url}?w=${width}&q=75&fm=webp&fit=max`;
+}

@@ -1,0 +1,193 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+import { experiences, profile, thesis, volunteerItems } from "../data/profile";
+import { icon, type LucideName } from "../lib/icons";
+import { getLang, pick, tr } from "../i18n";
+import { useT } from "../i18n/ui";
+
+interface Props {
+  /** Number of certificates (from Sanity); the highlight is hidden when 0. */
+  certificates?: number;
+}
+const { certificates = 0 } = Astro.props;
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const edu = profile.education;
+const degree = tr(edu.degree, lang);
+
+// GPA ring geometry
+const R = 52;
+const C = 2 * Math.PI * R;
+const offset = C * (1 - Math.min(parseFloat(edu.gpa) / 4, 1));
+
+const c = pick(lang, {
+  id: {
+    eyebrow: "Pendidikan",
+    title: `Lulusan ${degree} ${edu.shortInstitution}`,
+    of: "dari 4.00",
+    gpaLabel: "Indeks Prestasi Kumulatif",
+    lab: (n: number) => `Asisten Praktikum · ${n} mata kuliah`,
+    intern: (role: string) => `Magang ${role}`,
+    certs: (n: number) => `${n}+ sertifikat & penghargaan`,
+    certsText: "Pembelajaran berkelanjutan di luar perkuliahan",
+    vol: (n: number) => `${n} kegiatan kepanitiaan`,
+    volText: "Organisasi & acara nasional bersama ASASI dan IndoCEISS",
+    thesis: "Tugas Akhir",
+    results: "Hasil pengujian",
+  },
+  en: {
+    eyebrow: "Education",
+    title: `${degree} graduate, ${edu.shortInstitution}`,
+    of: "out of 4.00",
+    gpaLabel: "Cumulative GPA",
+    lab: (n: number) => `Lab Assistant · ${n} courses`,
+    intern: (role: string) => `${role} Internship`,
+    certs: (n: number) => `${n}+ certificates & awards`,
+    certsText: "Continuous learning beyond the curriculum",
+    vol: (n: number) => `${n} event committees`,
+    volText: "Organisations & national events with ASASI and IndoCEISS",
+    thesis: "Undergraduate Thesis",
+    results: "Test results",
+  },
+});
+
+// Highlights are derived from existing profile data, so they stay in sync with it.
+const lab = experiences.find((e) => e.company.includes("Laboratorium"));
+const internship = experiences.find((e) => e.type && tr(e.type, "id") === "Magang");
+const courseName = (title: Parameters<typeof tr>[0]) =>
+  tr(title, lang).replace(/^Asisten Praktikum /, "").replace(/ Lab Assistant$/, "");
+
+const highlights = [
+  lab && {
+    icon: "FlaskConical",
+    title: c.lab(lab.positions.length),
+    text: lab.positions.map((p) => courseName(p.title)).join(", "),
+  },
+  internship && {
+    icon: "Briefcase",
+    title: c.intern(tr(internship.positions[0].title, lang)),
+    text: internship.company,
+  },
+  certificates > 0 && { icon: "Award", title: c.certs(certificates), text: c.certsText },
+  volunteerItems.length > 0 && { icon: "Users", title: c.vol(volunteerItems.length), text: c.volText },
+].filter(Boolean) as { icon: LucideName; title: string; text: string }[];
+---
+
+<section class="container-page mt-24">
+  <SectionHeading eyebrow={c.eyebrow} title={c.title} />
+
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <!-- GPA ring -->
+    <div data-reveal="scale" class="card spotlight relative overflow-hidden p-6 sm:p-8 lg:col-span-5">
+      <div aria-hidden="true" class="blob blob-b -right-16 -bottom-16 h-56 w-56"></div>
+      <div class="relative flex flex-col items-center text-center">
+        <div class="relative h-48 w-48">
+          <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" aria-hidden="true">
+            <defs>
+              <linearGradient id="gpa-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" style="stop-color: var(--accent)"></stop>
+                <stop offset="50%" style="stop-color: var(--accent-2)"></stop>
+                <stop offset="100%" style="stop-color: var(--accent-3)"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r={R} fill="none" stroke="var(--line)" stroke-width="8"></circle>
+            <circle
+              class="gpa-ring"
+              cx="60"
+              cy="60"
+              r={R}
+              fill="none"
+              stroke="url(#gpa-gradient)"
+              stroke-width="8"
+              stroke-linecap="round"
+              stroke-dasharray={C}
+              style={`--ring-c:${C}; stroke-dashoffset:${offset}`}></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <p class="text-5xl font-semibold tracking-tight tabular-nums">
+              <span data-count>{edu.gpa}</span>
+            </p>
+            <p class="mt-1 font-mono text-xs text-subtle">{c.of}</p>
+          </div>
+        </div>
+        <p class="mt-5 font-medium">{c.gpaLabel}</p>
+        <p class="mt-1 text-sm text-muted">{degree} · {edu.institution}</p>
+      </div>
+    </div>
+
+    <!-- Degree + highlights -->
+    <div data-reveal class="card overflow-hidden lg:col-span-7">
+      <div class="flex items-start gap-4 border-b border-line p-6 sm:p-8">
+        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <Fragment set:html={icon("GraduationCap", "h-6 w-6")} />
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-lg font-semibold tracking-tight">{lang === "id" ? degree.replace(/^S1\s+/, "Sarjana ") : degree}</h3>
+            {
+              edu.graduated && (
+                <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+                  <Fragment set:html={icon("BadgeCheck", "h-3.5 w-3.5")} /> {t("graduated")}
+                </span>
+              )
+            }
+          </div>
+          <p class="mt-0.5 text-sm text-muted">{edu.institution} · {edu.city}</p>
+        </div>
+      </div>
+
+      <ul data-stagger class="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
+        {
+          highlights.map((h) => (
+            <li class="group flex gap-3 bg-surface p-5 transition-colors hover:bg-surface-2 sm:p-6 sm:odd:last:col-span-2">
+              <span class="icon-pop inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-muted group-hover:text-accent">
+                <Fragment set:html={icon(h.icon, "h-4 w-4")} />
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium">{h.title}</p>
+                <p class="mt-1 text-sm leading-relaxed text-muted">{h.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Thesis -->
+    <article data-reveal class="card spotlight relative overflow-hidden lg:col-span-12">
+      <div aria-hidden="true" class="blob blob-a -top-24 -left-24 h-64 w-64"></div>
+      <div class="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-7">
+          <p class="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.14em] text-accent uppercase">
+            <Fragment set:html={icon("BookOpen", "h-4 w-4")} />
+            {c.thesis} · {thesis.year}
+          </p>
+          <h3 class="mt-3 text-xl leading-snug font-semibold tracking-tight text-balance sm:text-2xl">{tr(thesis.title, lang)}</h3>
+          <p class="mt-4 leading-relaxed text-pretty text-muted">{tr(thesis.summary, lang)}</p>
+          <div class="mt-5 flex flex-wrap gap-1.5">
+            {thesis.stack.map((s) => <span class="tag">{s}</span>)}
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <p class="eyebrow">{c.results}</p>
+          <dl data-stagger class="mt-3 grid grid-cols-2 gap-3">
+            {
+              thesis.results.map((r) => (
+                <div class="rounded-xl border border-line bg-surface-2/60 p-4">
+                  <dt class="sr-only">{tr(r.label, lang)}</dt>
+                  <dd data-count class="text-gradient text-3xl font-semibold tracking-tight tabular-nums">
+                    {tr(r.value, lang)}
+                  </dd>
+                  <dd class="mt-1 text-xs leading-snug text-muted" aria-hidden="true">
+                    {tr(r.label, lang)}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

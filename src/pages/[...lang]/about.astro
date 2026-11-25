@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import ExperienceTimeline from "../../components/ExperienceTimeline.astro";
+import SkillGrid from "../../components/SkillGrid.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { experiences, profile } from "../../data/profile";
+import { icon, type LucideName } from "../../lib/icons";
+import { getLang, langPaths, pick, tr } from "../../i18n";
+import { useT } from "../../i18n/ui";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const c = pick(lang, {
+  id: {
+    title: "Tentang",
+    description: "Profil, pengalaman kerja, pendidikan, dan keahlian Prima Dzaky Hibatulloh.",
+    eyebrow: "Tentang Saya",
+    location: "Lokasi",
+    education: "Pendidikan",
+    experience: { eyebrow: "Pengalaman", title: "Riwayat profesional" },
+    skills: { eyebrow: "Keahlian", title: "Bahasa, framework & tools" },
+  },
+  en: {
+    title: "About",
+    description: "Profile, work experience, education, and skills of Prima Dzaky Hibatulloh.",
+    eyebrow: "About Me",
+    location: "Location",
+    education: "Education",
+    experience: { eyebrow: "Experience", title: "Professional history" },
+    skills: { eyebrow: "Skills", title: "Languages, frameworks & tools" },
+  },
+});
+
+const facts: { icon: LucideName; label: string; value: string; note?: string; href?: string }[] = [
+  { icon: "MapPin", label: c.location, value: tr(profile.location, lang) },
+  {
+    icon: "GraduationCap",
+    label: c.education,
+    value: `${tr(profile.education.degree, lang)}, ${profile.education.institution}`,
+    note: `${profile.education.graduated ? `${t("graduated")} · ` : ""}${t("gpa")} ${profile.education.gpa} / 4.00`,
+  },
+  { icon: "Mail", label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+];
+---
+
+<Layout title={c.title} description={c.description}>
+  <PageHeader eyebrow={c.eyebrow} title={profile.role} />
+
+  <section class="container-page grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+    <div data-stagger class="space-y-5 text-base leading-relaxed text-muted sm:text-lg lg:col-span-7">
+      {profile.about.map((p) => <p class="text-pretty">{tr(p, lang)}</p>)}
+    </div>
+
+    <aside data-reveal="right" class="lg:col-span-5">
+      <div class="card overflow-hidden">
+        <div class="flex items-center gap-4 border-b border-line p-5">
+          <Image
+            src={profile.photo}
+            alt={profile.name}
+            width={168}
+            class="h-14 w-14 shrink-0 rounded-full border border-line object-cover"
+          />
+          <div>
+            <p class="font-medium">{profile.name}</p>
+            <p class="text-sm text-muted">{profile.handle}</p>
+          </div>
+        </div>
+        <dl class="divide-y divide-line">
+          {
+            facts.map((f) => (
+              <div class="flex gap-3 p-5">
+                <Fragment set:html={icon(f.icon, "mt-0.5 h-4 w-4 shrink-0 text-subtle")} />
+                <div class="min-w-0">
+                  <dt class="text-xs text-subtle">{f.label}</dt>
+                  <dd class="mt-0.5 text-sm font-medium break-words">
+                    {f.href ? (
+                      <a href={f.href} class="underline-offset-4 hover:underline">
+                        {f.value}
+                      </a>
+                    ) : (
+                      f.value
+                    )}
+                  </dd>
+                  {f.note && <dd class="mt-0.5 text-xs text-muted">{f.note}</dd>}
+                </div>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </aside>
+  </section>
+
+  <section class="container-page mt-24">
+    <SectionHeading eyebrow={c.experience.eyebrow} title={c.experience.title} />
+    <ExperienceTimeline items={experiences} />
+  </section>
+
+  <section class="container-page mt-24">
+    <SectionHeading eyebrow={c.skills.eyebrow} title={c.skills.title} />
+    <SkillGrid />
+  </section>
+
+  <CtaBanner />
+</Layout>

@@ -1,0 +1,21 @@
+---
+import { skillGroups } from "../data/profile";
+---
+
+<div data-stagger class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+  {
+    skillGroups.map((group) => (
+      <div class="card spotlight lift p-5 sm:p-6">
+        <h3 class="text-sm font-medium">{group.title}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {group.items.map(({ name, svg }) => (
+            <li class="chip inline-flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm text-muted">
+              <Fragment set:html={svg} />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>

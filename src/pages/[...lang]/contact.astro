@@ -1,0 +1,90 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import ContactForm from "../../components/ContactForm.svelte";
+import { profile, socials } from "../../data/profile";
+import { icon } from "../../lib/icons";
+import { getLang, langPaths, pick, tr } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    title: "Kontak",
+    meta: "Hubungi Prima Dzaky untuk proyek, kolaborasi, atau konsultasi.",
+    eyebrow: "Kontak",
+    heading: "Mari bicara tentang proyek Anda",
+    text: "Punya ide, butuh partner teknis, atau sekadar ingin bertanya? Kirim pesan lewat formulir atau hubungi saya langsung.",
+    location: "Lokasi",
+    remote: "Terbuka untuk kerja remote maupun on-site.",
+  },
+  en: {
+    title: "Contact",
+    meta: "Get in touch with Prima Dzaky about a project, collaboration, or consultation.",
+    eyebrow: "Contact",
+    heading: "Let's talk about your project",
+    text: "Have an idea, need a technical partner, or just want to ask something? Send a message through the form or reach me directly.",
+    location: "Location",
+    remote: "Open to remote and on-site work.",
+  },
+});
+
+const channels = [
+  { name: "Email", label: profile.email, href: `mailto:${profile.email}`, svg: icon("Mail"), external: false },
+  ...socials.map((s) => ({ name: s.name, label: s.label, href: s.href, svg: s.svg("h-4 w-4"), external: true })),
+];
+---
+
+<Layout title={c.title} description={c.meta}>
+  <PageHeader eyebrow={c.eyebrow} title={c.heading} description={c.text} />
+
+  <section class="container-page grid grid-cols-1 gap-8 lg:grid-cols-12">
+    <div data-reveal="left" class="lg:col-span-7">
+      <ContactForm client:visible email={profile.email} lang={lang} />
+    </div>
+
+    <aside data-stagger class="space-y-5 lg:col-span-5">
+      <ul class="card divide-y divide-line">
+        {
+          channels.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                target={c.external ? "_blank" : undefined}
+                rel={c.external ? "noopener noreferrer" : undefined}
+                class="group flex items-center gap-4 p-5 transition-colors hover:bg-surface-2"
+              >
+                <span
+                  class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line text-muted group-hover:text-fg"
+                  set:html={c.svg}
+                />
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs text-subtle">{c.name}</span>
+                  <span class="block truncate text-sm font-medium">{c.label}</span>
+                </span>
+                <Fragment
+                  set:html={icon(
+                    "ArrowUpRight",
+                    "h-4 w-4 shrink-0 text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                  )}
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="card flex items-start gap-4 p-5">
+        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line text-muted">
+          <Fragment set:html={icon("MapPin")} />
+        </span>
+        <div>
+          <p class="text-xs text-subtle">{c.location}</p>
+          <p class="text-sm font-medium">{tr(profile.location, lang)}</p>
+          <p class="mt-1 text-sm text-muted">{c.remote}</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+</Layout>

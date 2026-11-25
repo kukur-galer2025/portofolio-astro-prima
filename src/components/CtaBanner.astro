@@ -1,0 +1,44 @@
+---
+import { profile } from "../data/profile";
+import { icon } from "../lib/icons";
+import { getLang, localize } from "../i18n";
+import { useT } from "../i18n/ui";
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = t("banner.title"), description = t("banner.text") } = Astro.props;
+---
+
+<section class="container-page mt-24">
+  <div data-reveal="scale" class="relative overflow-hidden rounded-3xl bg-fg px-6 py-12 text-bg sm:px-12 sm:py-16">
+    <div
+      aria-hidden="true"
+      class="glow-pulse pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full blur-3xl"
+      style="background: radial-gradient(circle, var(--accent), var(--accent-2) 60%, transparent 70%);"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      class="grid-pan pointer-events-none absolute inset-0 opacity-[0.07]"
+      style="background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse at top right, black, transparent 70%);"
+    >
+    </div>
+    <div class="relative max-w-2xl">
+      <h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+      <p class="mt-4 leading-relaxed opacity-70">{description}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={localize("/contact", lang)} class="btn btn-shine bg-bg text-fg hover:opacity-90">
+          {t("banner.start")} <Fragment set:html={icon("ArrowRight")} />
+        </a>
+        <a href={`mailto:${profile.email}`} class="btn border border-current/20 hover:bg-bg/10">
+          <Fragment set:html={icon("Mail")} /> {t("banner.email")}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+---
+// Renders nothing until real testimonials are added to `testimonials` in src/data/profile.ts.
+import { Image } from "astro:assets";
+import SectionHeading from "./SectionHeading.astro";
+import { testimonials } from "../data/profile";
+import { icon } from "../lib/icons";
+import { getLang, pick, tr } from "../i18n";
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: { eyebrow: "Testimoni", title: "Kata mereka yang pernah bekerja sama" },
+  en: { eyebrow: "Testimonials", title: "What people I've worked with say" },
+});
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+---
+
+{
+  testimonials.length > 0 && (
+    <section class="container-page mt-24">
+      <SectionHeading eyebrow={c.eyebrow} title={c.title} />
+      <div data-stagger class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {testimonials.map((item) => (
+          <figure class="card spotlight lift flex flex-col p-6 sm:p-7">
+            <Fragment set:html={icon("Quote", "h-6 w-6 text-accent opacity-70")} />
+            <blockquote class="mt-4 flex-1 leading-relaxed text-pretty text-muted">“{tr(item.quote, lang)}”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
+              {item.photo ? (
+                <Image src={item.photo} alt={item.name} width={88} class="h-11 w-11 rounded-full border border-line object-cover" />
+              ) : (
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent">
+                  {initials(item.name)}
+                </span>
+              )}
+              <div class="min-w-0">
+                <p class="text-sm font-medium">{item.name}</p>
+                <p class="truncate text-xs text-subtle">
+                  {[tr(item.role, lang), item.company].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,52 @@
+---
+import { navItems, profile, socials } from "../data/profile";
+import { getLang, localize, tr } from "../i18n";
+import { useT } from "../i18n/ui";
+
+const lang = getLang(Astro.url);
+const t = useT(lang);
+const links = [...navItems, { label: t("nav.contact"), href: "/contact" }, { label: "CV", href: "/cv" }];
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-page flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
+    <div class="max-w-sm">
+      <p class="text-sm font-semibold">{profile.name}</p>
+      <p class="mt-1 text-sm text-muted">{profile.role}</p>
+      <a href={`mailto:${profile.email}`} class="mt-1 inline-block py-2 text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+        {profile.email}
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-6 sm:flex-row sm:gap-16">
+      <ul class="grid grid-cols-2 gap-x-10 text-sm">
+        {
+          links.map((item) => (
+            <li>
+              <a href={localize(item.href, lang)} class="inline-block py-1.5 text-muted transition-colors hover:text-fg">
+                {tr(item.label, lang)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex gap-2">
+        {
+          socials.map((s) => (
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.name}
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              set:html={s.svg("h-4 w-4")}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="container-page border-t border-line py-6 text-xs text-subtle">
+    © {new Date().getFullYear()} {profile.name}. {t("footer.rights")}
+  </div>
+</footer>
