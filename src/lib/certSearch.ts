@@ -43,6 +43,7 @@ const SYNONYMS: Record<string, string[]> = {
   matematika: ["olimpiade matematika"],
   math: ["matematika"],
   lomba: ["olimpiade", "medali", "finalis"],
+  graduate: ["lulusan"],
   juara: ["medali", "peringkat"],
   penghargaan: ["prestasi"],
   award: ["prestasi"],

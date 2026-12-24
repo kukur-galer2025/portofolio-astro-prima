@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { createClient } from "@sanity/client";
 import sharp from "sharp";
-import { hiddenCertificates } from "../src/data/certificates.ts";
+import { certificateFiles } from "../src/data/certificates.ts";
 import { thumbKey } from "../src/lib/thumbKey.js";
 
 const run = promisify(execFile);
@@ -20,7 +20,7 @@ const pdftoppm = existsSync(GIT_POPPLER) ? GIT_POPPLER : "pdftoppm";
 
 const sanity = createClient({ projectId: "ijthr5am", dataset: "production", apiVersion: "2026-09-26", useCdn: false });
 const certs = await sanity.fetch(`*[_type == "certificate"]{_id, "u": coalesce(file.asset->url, image.asset->url)}`);
-const remote = certs.filter((c) => !hiddenCertificates.has(c._id)).map((c) => c.u);
+const remote = certs.filter((c) => !certificateFiles[c._id]).map((c) => c.u);
 const local = ["public/sertifikat", "public/panitia"].flatMap((dir) => readdirSync(dir).map((f) => join(dir, f)));
 
 mkdirSync(OUT, { recursive: true });

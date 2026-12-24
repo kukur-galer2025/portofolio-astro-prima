@@ -51,8 +51,8 @@ export const profile = {
   } as L,
   about: [
     {
-      id: "Saya fresh graduate S1 Informatika Universitas Jenderal Soedirman (UNSOED) yang lulus dalam 3 tahun 3 bulan dengan IPK 3.94 dan predikat Lulusan Terbaik Fakultas Teknik. Sebagai web developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
-      en: "I'm a fresh Informatics graduate of Universitas Jenderal Soedirman (UNSOED). I finished my degree in 3 years and 3 months with a GPA of 3.94 and was named Best Graduate of the Faculty of Engineering. As a web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
+      id: "Saya fresh graduate S1 Informatika Universitas Jenderal Soedirman (UNSOED) yang lulus dalam 3 tahun 3 bulan dengan IPK 3.94 dan predikat Lulusan Terbaik Fakultas Teknik serta Jurusan Informatika. Sebagai web developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
+      en: "I'm a fresh Informatics graduate of Universitas Jenderal Soedirman (UNSOED). I finished my degree in 3 years and 3 months with a GPA of 3.94 and was named Best Graduate of both the Faculty of Engineering and the Department of Informatics. As a web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
     },
     {
       id: "Pengalaman mengoordinasikan laboratorium, memimpin organisasi mahasiswa, dan mengelola proyek telah mengasah kemampuan saya dalam manajemen proyek, mentoring teknis, dan pemecahan masalah secara kolaboratif. Saya selalu menempatkan pemahaman kebutuhan pengguna di depan sebelum menulis kode.",
@@ -71,15 +71,27 @@ export const profile = {
   },
 };
 
-/** Best-graduate award, with the Instagram post that announced it. */
+/** Best-graduate awards (faculty and department), with the Instagram post that announced the faculty one. */
 export const bestGraduate = {
-  title: { id: "Lulusan Terbaik Fakultas Teknik", en: "Best Graduate, Faculty of Engineering" } as L,
+  title: { id: "Lulusan Terbaik Fakultas Teknik dan Informatika", en: "Best Graduate in Engineering and Informatics" } as L,
   short: { id: "Lulusan Terbaik FT UNSOED", en: "Best Graduate, UNSOED Engineering" } as L,
   text: {
-    id: "Meraih predikat lulusan terbaik tingkat fakultas di Universitas Jenderal Soedirman sebagai mahasiswa S1 Informatika angkatan 2023.",
-    en: "Named best graduate at faculty level at Universitas Jenderal Soedirman, as an Informatics student (2023 intake).",
+    id: "Meraih dua predikat di Universitas Jenderal Soedirman: lulusan terbaik tingkat fakultas dan lulusan terbaik tingkat jurusan.",
+    en: "Earned two awards at Universitas Jenderal Soedirman: best graduate of the faculty and best graduate of the department.",
   } as L,
   period: { id: "Desember 2026", en: "December 2026" } as L,
+  awards: [
+    {
+      title: { id: "Lulusan Terbaik Fakultas Teknik", en: "Best Graduate, Faculty of Engineering" } as L,
+      proof: { id: "Lihat postingan BEM FT Unsoed", en: "View the BEM FT Unsoed post" } as L,
+      url: "https://www.instagram.com/p/Dg-fGbjk1WT/",
+    },
+    {
+      title: { id: "Lulusan Terbaik Jurusan Informatika", en: "Best Graduate, Department of Informatics" } as L,
+      proof: { id: "Lihat sertifikat dari Dekan", en: "View the Dean's certificate" } as L,
+      url: "/sertifikat/lulusan-terbaik-informatika-unsoed-2026.pdf",
+    },
+  ],
   post: {
     url: "https://www.instagram.com/p/Dg-fGbjk1WT/",
     account: "bemftunsoed",

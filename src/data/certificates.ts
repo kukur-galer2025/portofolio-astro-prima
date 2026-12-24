@@ -162,15 +162,22 @@ export const duplicateCertificates: Record<string, string> = {
   UmGuD1IQAvVJaqcfkEnp3B: "UmGuD1IQAvVJaqcfk4ierZ", // 2025 C++ Programming: Beginners to Advanced for Developers
 };
 
-/** _id sertifikat Sanity yang sengaja tidak ditampilkan di situs. */
-export const hiddenCertificates = new Set([
-  "UmGuD1IQAvVJaqcfkEoAb3", // CODEPOLITAN – Laravel Collection
-  "spHqqmydcEgMjkv8yFhK7H", // CODEPOLITAN – Laravel Logging
-  "ujiJCNc7eSweiC6BkcyTw9", // CODEPOLITAN – Laravel Security
-]);
+/** File pengganti untuk sertifikat Sanity: _id → file di public/. File aslinya di Sanity tidak dipakai di situs. */
+export const certificateFiles: Record<string, string> = {
+  UmGuD1IQAvVJaqcfkEvp61: "/sertifikat/peringkat-1-smkn2-cilacap-2023.pdf", // data pribadi siswa lain ditutup
+  spHqqmydcEgMjkv8yFmzMn: "/sertifikat/kompetensi-tkro-2023.pdf", // NISN ditutup
+  spHqqmydcEgMjkv8y6Y1ew: "/sertifikat/web-security-buildwithangga.pdf", // file di Sanity rusak di bagian awal
+};
 
 /** Sertifikat yang filenya disimpan di public/sertifikat, bukan di Sanity. */
 export const localCertificates = [
+  {
+    _id: "local-lulusan-terbaik",
+    title: "Lulusan Terbaik Jurusan Informatika, Fakultas Teknik UNSOED – Desember 2026",
+    issuer: "Fakultas Teknik Universitas Jenderal Soedirman",
+    category: "Prestasi",
+    fileUrl: "/sertifikat/lulusan-terbaik-informatika-unsoed-2026.pdf",
+  },
   {
     _id: "local-toep",
     title: "Test of English Proficiency (TOEP) – Score 515",
