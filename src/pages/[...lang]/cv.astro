@@ -7,7 +7,7 @@ import BaseHead from "../../components/BaseHead.astro";
 import { experiences, experienceSpan, profile, skillGroups, socials, thesis, volunteerItems } from "../../data/profile";
 import { getCounts, getProjects } from "../../lib/sanity";
 import { icon } from "../../lib/icons";
-import { formatDuration, monthsBetween, periodWithDuration, formatDate } from "../../lib/period";
+import { formatDuration, formatDurationLong, monthsBetween, periodWithDuration, formatDate } from "../../lib/period";
 import { getLang, langPaths, localize, pick, switchLang, tr } from "../../i18n";
 import headshot from "../../assets/fotoku-cv.jpg";
 import "../../styles/global.css";
@@ -34,7 +34,7 @@ const c = pick(lang, {
     summary: "Ringkasan",
     experience: "Pengalaman Kerja",
     education: "Pendidikan",
-    gpa: `IPK ${edu.gpa} / 4.00`,
+    gpa: `IPK ${edu.gpa} / 4.00 · Lulus dalam ${formatDurationLong(edu.studyMonths, "id")}`,
     graduated: "Lulus",
     thesis: "Skripsi",
     projects: "Proyek Pilihan",
@@ -53,7 +53,7 @@ const c = pick(lang, {
     summary: "Summary",
     experience: "Work Experience",
     education: "Education",
-    gpa: `GPA ${edu.gpa} / 4.00`,
+    gpa: `GPA ${edu.gpa} / 4.00 · Completed in ${formatDurationLong(edu.studyMonths, "en")}`,
     graduated: "Graduated",
     thesis: "Thesis",
     projects: "Selected Projects",

@@ -1,17 +1,20 @@
 ---
 import { Image } from "astro:assets";
 import { githubSvg } from "../data/profile";
+import { copyrights } from "../data/organization";
 import { icon } from "../lib/icons";
 import { sanityImage, type Project } from "../lib/sanity";
-import { getLang } from "../i18n";
+import { getLang, localize } from "../i18n";
 import { useT } from "../i18n/ui";
 
-const t = useT(getLang(Astro.url));
+const lang = getLang(Astro.url);
+const t = useT(lang);
 
 interface Props {
   project: Project;
 }
 const { project } = Astro.props;
+const copyright = copyrights.find((c) => c.project === project.title);
 const primaryLink = project.demoLink || project.githubLink;
 ---
 
@@ -64,6 +67,17 @@ const primaryLink = project.demoLink || project.githubLink;
         )
       }
     </div>
+
+    {
+      copyright && (
+        <a
+          href={`${localize("/leadership", lang)}#hak-cipta`}
+          class="mt-2 inline-flex items-center gap-1.5 self-start rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent hover:underline"
+        >
+          <Fragment set:html={icon("Copyright", "h-3.5 w-3.5")} /> {t("project.copyright")}
+        </a>
+      )
+    }
 
     {project.description && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{project.description}</p>}
 

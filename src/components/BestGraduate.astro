@@ -5,17 +5,18 @@ import { Image } from "astro:assets";
 import { siInstagram } from "simple-icons";
 import { bestGraduate, profile } from "../data/profile";
 import { brand, icon } from "../lib/icons";
-import { formatDate } from "../lib/period";
+import { formatDate, formatDurationLong } from "../lib/period";
 import { getLang, pick, tr } from "../i18n";
 
 const lang = getLang(Astro.url);
 const { post } = bestGraduate;
 const c = pick(lang, {
-  id: { eyebrow: "Penghargaan", gpa: "IPK", program: "Program studi", graduated: "Wisuda", view: "Lihat postingan di Instagram", newTab: "(buka tab baru)" },
-  en: { eyebrow: "Award", gpa: "GPA", program: "Programme", graduated: "Graduated", view: "View the post on Instagram", newTab: "(opens in a new tab)" },
+  id: { eyebrow: "Penghargaan", gpa: "IPK", study: "Masa studi", program: "Program studi", graduated: "Wisuda", view: "Lihat postingan di Instagram", newTab: "(buka tab baru)" },
+  en: { eyebrow: "Award", gpa: "GPA", study: "Study period", program: "Programme", graduated: "Graduated", view: "View the post on Instagram", newTab: "(opens in a new tab)" },
 });
 const facts = [
   { label: c.gpa, value: `${profile.education.gpa} / 4.00` },
+  { label: c.study, value: formatDurationLong(profile.education.studyMonths, lang) },
   { label: c.program, value: tr(profile.education.degree, lang) },
   { label: c.graduated, value: tr(bestGraduate.period, lang) },
 ];
@@ -40,7 +41,7 @@ const facts = [
       </p>
       <h2 class="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{tr(bestGraduate.title, lang)}</h2>
       <p class="mt-4 max-w-xl leading-relaxed text-pretty text-muted">{tr(bestGraduate.text, lang)}</p>
-      <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-4 sm:gap-x-10">
+      <dl class="mt-8 grid max-w-md grid-cols-2 gap-x-8 gap-y-5">
         {
           facts.map((f) => (
             <div>

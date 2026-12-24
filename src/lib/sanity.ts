@@ -3,7 +3,7 @@ import { createClient } from "@sanity/client";
 import { localProjects } from "../data/localProjects";
 import { tr } from "../i18n";
 import { certificateFixes, duplicateCertificates, localCertificates } from "../data/certificates";
-import { projectDescriptionsEn, projectFallbacks } from "../data/projectFallbacks";
+import { projectDescriptionsEn, projectFallbacks, projectRenames } from "../data/projectFallbacks";
 
 export const sanity = createClient({
   projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || "ijthr5am",
@@ -54,7 +54,7 @@ export async function getProjects(limit?: number, lang: "id" | "en" = "id") {
     []
   );
   const localized = projects
-    .map(withFallback)
+    .map((p) => withFallback({ ...p, title: projectRenames[p.title] ?? p.title }))
     .map((p) => (lang === "en" && projectDescriptionsEn[p.title] ? { ...p, description: projectDescriptionsEn[p.title] } : p));
   const local: Project[] = localProjects.map((p) => ({ ...p, title: tr(p.title, lang), description: tr(p.description, lang) }));
   return Promise.all([...local, ...localized].slice(0, limit).map(hideDeadDemo));

@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { ArrowUpRight, FileText, Search } from "lucide-static";
+  import { onMount } from "svelte";
+  import { ArrowUpRight, ChevronDown, FileText, Search, X } from "lucide-static";
+  import { createSearch, highlight } from "../lib/certSearch";
   import { withClass } from "../lib/svg";
   import { isImageUrl as isImage } from "../lib/media";
   import type { Certificate } from "../lib/sanity";
@@ -11,11 +13,19 @@
       groups: { Semua: "Semua", "Hard Skills": "Hard Skills", "Soft Skills": "Soft Skills", Prestasi: "Prestasi" },
       categories: {} as Record<string, string>,
       search: "Cari sertifikat",
-      searchPh: "Cari sertifikat…",
+      searchPh: "Cari judul, topik, atau penerbit…",
+      clear: "Hapus pencarian",
+      popular: "Sering dicari:",
+      issuer: "Penerbit",
+      allIssuers: "Semua penerbit",
       showing: (n: number, total: number) => `Menampilkan ${n} dari ${total} sertifikat`,
+      for: (q: string) => `untuk “${q}”`,
+      fuzzy: (q: string) => `Tidak ada yang persis “${q}”. Ini yang paling mirip.`,
+      elsewhere: (n: number) => `Lihat ${n} hasil di semua kategori`,
       none: "Sertifikat belum dapat ditampilkan saat ini.",
       noMatch: "Tidak ada sertifikat yang cocok dengan filter ini.",
       reset: "Reset filter",
+      alt: (title: string) => `Sertifikat ${title} – Prima Dzaky Hibatulloh`,
       open: "Buka sertifikat",
       more: "Muat lebih banyak",
     },
@@ -23,11 +33,19 @@
       groups: { Semua: "All", "Hard Skills": "Hard Skills", "Soft Skills": "Soft Skills", Prestasi: "Awards" },
       categories: { Semua: "All", Prestasi: "Award", Lainnya: "Other" } as Record<string, string>,
       search: "Search certificates",
-      searchPh: "Search certificates…",
+      searchPh: "Search by title, topic, or issuer…",
+      clear: "Clear search",
+      popular: "Popular:",
+      issuer: "Issuer",
+      allIssuers: "All issuers",
       showing: (n: number, total: number) => `Showing ${n} of ${total} certificates`,
+      for: (q: string) => `for “${q}”`,
+      fuzzy: (q: string) => `Nothing matches “${q}” exactly. These are the closest.`,
+      elsewhere: (n: number) => `See ${n} results in all categories`,
       none: "Certificates can't be shown right now.",
       noMatch: "No certificates match this filter.",
       reset: "Reset filters",
+      alt: (title: string) => `${title} certificate – Prima Dzaky Hibatulloh`,
       open: "Open certificate",
       more: "Load more",
     },
@@ -47,11 +65,29 @@
   let group = $state<Group>("Semua");
   let category = $state("Semua");
   let query = $state("");
+  let issuer = $state("");
   let visible = $state(PAGE_SIZE);
+  let input: HTMLInputElement;
+  let ready = $state(false);
+
+  // svelte-ignore state_referenced_locally
+  const search = createSearch(certificates, catLabel);
+  // svelte-ignore state_referenced_locally
+  const popular = ["Laravel", "JavaScript", "Tailwind", "SQL", "Kotlin", "Flutter", "Cisco", "AI", "Project Management"].filter(
+    (term) => search(term).items.length
+  );
+  // svelte-ignore state_referenced_locally
+  const issuers = Object.entries(
+    certificates.reduce<Record<string, number>>((n, { issuer: i }) => (i ? { ...n, [i]: (n[i] ?? 0) + 1 } : n), {})
+  ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  // The query and issuer apply first; group and category then narrow the matches, so their counts follow the search.
+  const found = $derived(search(query));
+  const matches = $derived(issuer ? found.items.filter((c) => c.issuer === issuer) : found.items);
 
   const groupCounts = $derived.by(() => {
-    const counts: Record<Group, number> = { Semua: certificates.length, "Hard Skills": 0, "Soft Skills": 0, Prestasi: 0 };
-    for (const c of certificates) counts[groupOf(categoryOf(c))]++;
+    const counts: Record<Group, number> = { Semua: matches.length, "Hard Skills": 0, "Soft Skills": 0, Prestasi: 0 };
+    for (const c of matches) counts[groupOf(categoryOf(c))]++;
     return counts;
   });
 
@@ -62,12 +98,10 @@
   });
 
   const filtered = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    return certificates.filter((c) => {
+    return matches.filter((c) => {
       const cat = categoryOf(c);
       if (group !== "Semua" && groupOf(cat) !== group) return false;
       if (category !== "Semua" && cat !== category) return false;
-      if (q && !`${c.title} ${cat} ${c.issuer ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
   });
@@ -77,12 +111,120 @@
     category = "Semua";
     visible = PAGE_SIZE;
   }
+
+  function setQuery(q: string) {
+    query = q;
+    visible = PAGE_SIZE;
+  }
+
+  function reset() {
+    selectGroup("Semua");
+    issuer = "";
+    setQuery("");
+  }
+
+  // Keep the search in the address bar (?q=laravel), so results can be shared and survive a reload.
+  onMount(() => {
+    const params = new URLSearchParams(location.search);
+    query = params.get("q") ?? "";
+    const from = params.get("issuer") ?? "";
+    if (issuers.some(([name]) => name === from)) issuer = from;
+    ready = true;
+  });
+
+  $effect(() => {
+    const values = { q: query.trim(), issuer };
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries(values)) value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }, 300);
+    return () => clearTimeout(timer);
+  });
+
+  /** "/" jumps to the search box, as on many sites. */
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+    input.focus();
+  }
 </script>
 
+<svelte:window onkeydown={onKeydown} />
+
 <div>
-  <!-- Controls -->
-  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <div class="flex flex-wrap gap-1 self-start rounded-full border border-line bg-surface p-1">
+  <!-- Search -->
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <div class="relative flex-1">
+      <span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-subtle">
+        {@html withClass(Search)}
+      </span>
+      <input
+        bind:this={input}
+        type="text"
+        inputmode="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label={c.search}
+        value={query}
+        oninput={(e) => setQuery(e.currentTarget.value)}
+        onkeydown={(e) => e.key === "Escape" && setQuery("")}
+        placeholder={c.searchPh}
+        class="field rounded-full! py-3! pr-12! pl-11!"
+      />
+      {#if query}
+        <button
+          type="button"
+          onclick={() => {
+            setQuery("");
+            input.focus();
+          }}
+          aria-label={c.clear}
+          class="absolute top-1/2 right-2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle hover:bg-surface-2 hover:text-fg"
+        >
+          {@html withClass(X)}
+        </button>
+      {:else}
+        <kbd class="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-xs text-subtle lg:block">/</kbd>
+      {/if}
+    </div>
+    <div class="relative sm:w-60">
+      <select
+        bind:value={issuer}
+        onchange={() => (visible = PAGE_SIZE)}
+        aria-label={c.issuer}
+        class="field appearance-none truncate rounded-full! py-3! pr-11! pl-5!"
+      >
+        <option value="">{c.allIssuers}</option>
+        {#each issuers as [name, n] (name)}
+          <option value={name}>{name} ({n})</option>
+        {/each}
+      </select>
+      <span class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-subtle">{@html withClass(ChevronDown)}</span>
+    </div>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs">
+    <span class="mr-1 text-subtle">{c.popular}</span>
+    {#each popular as term (term)}
+      {@const active = query.trim().toLowerCase() === term.toLowerCase()}
+      <button
+        type="button"
+        onclick={() => setQuery(active ? "" : term)}
+        aria-pressed={active}
+        class="rounded-full border px-3 py-1 transition-colors {active
+          ? 'border-accent bg-accent-soft font-medium text-accent'
+          : 'border-line text-muted hover:border-line-strong hover:text-fg'}">{term}</button
+      >
+    {/each}
+  </div>
+
+  <!-- Filters -->
+  <div class="mt-6">
+    <div class="inline-flex flex-wrap gap-1 rounded-3xl border border-line bg-surface p-1">
       {#each GROUPS as g (g)}
         <button
           type="button"
@@ -95,20 +237,6 @@
         </button>
       {/each}
     </div>
-
-    <label class="relative block w-full lg:w-72">
-      <span class="sr-only">{c.search}</span>
-      <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle">
-        {@html withClass(Search)}
-      </span>
-      <input
-        type="search"
-        bind:value={query}
-        oninput={() => (visible = PAGE_SIZE)}
-        placeholder={c.searchPh}
-        class="field rounded-full! pl-10"
-      />
-    </label>
   </div>
 
   {#if categories.length > 1}
@@ -131,8 +259,10 @@
     </div>
   {/if}
 
-  <p class="mt-6 text-sm text-subtle">
+  <p class="mt-6 text-sm text-subtle" role="status">
+    {#if found.fuzzy && filtered.length}{c.fuzzy(query.trim())}{/if}
     {c.showing(Math.min(visible, filtered.length), filtered.length)}
+    {#if query.trim() && !found.fuzzy}{c.for(query.trim())}{/if}
   </p>
 
   {#if filtered.length === 0}
@@ -141,14 +271,12 @@
         {c.none}
       {:else}
         {c.noMatch}
-        <button
-          type="button"
-          class="btn-outline"
-          onclick={() => {
-            selectGroup("Semua");
-            query = "";
-          }}>{c.reset}</button
-        >
+        <div class="flex flex-wrap justify-center gap-2">
+          {#if matches.length}
+            <button type="button" class="btn-primary" onclick={() => selectGroup("Semua")}>{c.elsewhere(matches.length)}</button>
+          {/if}
+          <button type="button" class="btn-outline" onclick={reset}>{c.reset}</button>
+        </div>
       {/if}
     </div>
   {:else}
@@ -171,7 +299,7 @@
             {#if cert.thumbUrl}
               <img
                 src={cert.thumbUrl}
-                alt={cert.title}
+                alt={c.alt(cert.title)}
                 loading="lazy"
                 decoding="async"
                 class="relative h-full w-full object-cover object-top"
@@ -187,7 +315,9 @@
                   : ''}">{catLabel(cat)}</span
               >
             </div>
-            <h3 class="mt-3 text-sm leading-snug font-medium">{cert.title}</h3>
+            <h3 class="mt-3 text-sm leading-snug font-medium">
+              {#each highlight(cert.title, found.fuzzy ? "" : query) as part, i (i)}{#if part.hit}<mark class="rounded-sm bg-accent-soft text-accent">{part.text}</mark>{:else}{part.text}{/if}{/each}
+            </h3>
             {#if cert.issuer}<p class="mt-1 text-xs text-subtle">{cert.issuer}</p>{/if}
             {#if cert.fileUrl}
               <span class="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-muted group-hover:text-accent">

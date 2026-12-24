@@ -5,8 +5,10 @@ import PageHeader from "../../components/PageHeader.astro";
 import CertificateGallery from "../../components/CertificateGallery.svelte";
 import { getCertificates, type Certificate } from "../../lib/sanity";
 import { isImageUrl } from "../../lib/media";
+import { icon } from "../../lib/icons";
 import { pdfThumb } from "../../lib/thumbs";
-import { getLang, langPaths, pick } from "../../i18n";
+import { profile } from "../../data/profile";
+import { getLang, langPaths, localize, pick } from "../../i18n";
 
 export const getStaticPaths = langPaths;
 
@@ -14,14 +16,22 @@ const lang = getLang(Astro.url);
 const c = pick(lang, {
   id: {
     title: "Sertifikat & Pencapaian",
-    meta: "Sertifikasi, penghargaan, dan pencapaian Prima Dzaky Hibatulloh.",
+    meta: (n: number) =>
+      `${n || "Semua"} sertifikat Prima Dzaky Hibatulloh: Laravel, JavaScript, Tailwind CSS, SQL, Kotlin, Flutter, Cisco, AI, dan manajemen proyek dari Google, Microsoft, IBM, dan Meta.`,
+    list: (n: number) => `Daftar lengkap ${n} sertifikat per kategori`,
+    other: "Lainnya",
+    award: "Prestasi",
     eyebrow: "Sertifikat",
     heading: "Sertifikat & pencapaian",
     text: "Bukti pembelajaran berkelanjutan — sertifikasi teknis, pengembangan profesional, dan penghargaan yang pernah saya raih.",
   },
   en: {
     title: "Certificates & Achievements",
-    meta: "Certifications, awards, and achievements of Prima Dzaky Hibatulloh.",
+    meta: (n: number) =>
+      `${n || "All"} certificates of Prima Dzaky Hibatulloh: Laravel, JavaScript, Tailwind CSS, SQL, Kotlin, Flutter, Cisco, AI, and project management from Google, Microsoft, IBM, and Meta.`,
+    list: (n: number) => `Full list of ${n} certificates by category`,
+    other: "Other",
+    award: "Awards",
     eyebrow: "Certificates",
     heading: "Certificates & achievements",
     text: "Evidence of continuous learning — technical certifications, professional development, and awards I've earned.",
@@ -46,12 +56,86 @@ const certificates: Certificate[] = await Promise.all(
     }
   })
 );
+
+// The gallery only renders the first few cards, so the full list below and the structured data
+// are what let search engines find every certificate.
+const byCategory = Object.entries(
+  certificates.reduce<Record<string, Certificate[]>>((groups, cert) => {
+    const name = cert.category === "Prestasi" ? c.award : cert.category || c.other;
+    (groups[name] ??= []).push(cert);
+    return groups;
+  }, {})
+).sort(([a], [b]) => a.localeCompare(b));
+
+const abs = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: `${c.title} — ${profile.name}`,
+  url: abs(localize("/achievements", lang)),
+  inLanguage: lang,
+  about: { "@type": "Person", name: profile.name, url: abs("/") },
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: certificates.length,
+    itemListElement: certificates.map((cert, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "EducationalOccupationalCredential",
+        name: cert.title,
+        credentialCategory: cert.category === "Prestasi" ? "award" : "certificate",
+        ...(cert.fileUrl && { url: abs(cert.fileUrl) }),
+        ...(cert.issuer && { recognizedBy: { "@type": "Organization", name: cert.issuer } }),
+      },
+    })),
+  },
+};
 ---
 
-<Layout title={c.title} description={c.meta}>
+<Layout title={c.title} description={c.meta(certificates.length)}>
   <PageHeader eyebrow={`${c.eyebrow} · ${certificates.length}`} title={c.heading} description={c.text} />
-  <section data-reveal class="container-page">
+  <section class="container-page">
     <!-- Server-rendered first, then hydrated so filters/search work -->
     <CertificateGallery client:load certificates={certificates} lang={lang} />
   </section>
+
+  {
+    certificates.length > 0 && (
+      <section class="container-page mt-16">
+        <details class="card group p-5 sm:p-7">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+            <h2 class="font-semibold tracking-tight sm:text-lg">{c.list(certificates.length)}</h2>
+            <span class="shrink-0 text-subtle transition-transform group-open:rotate-180">
+              <Fragment set:html={icon("ChevronDown", "h-5 w-5")} />
+            </span>
+          </summary>
+          <div class="mt-6 gap-10 sm:columns-2 lg:columns-3">
+            {byCategory.map(([name, items]) => (
+              <div class="mb-8 break-inside-avoid-column">
+                <h3 class="text-sm font-semibold">
+                  {name} <span class="font-mono text-xs font-normal text-subtle">{items.length}</span>
+                </h3>
+                <ul class="mt-2 space-y-2 text-sm leading-snug text-muted">
+                  {items.map((cert) => (
+                    <li>
+                      {cert.fileUrl ? (
+                        <a href={cert.fileUrl} target="_blank" rel="noopener noreferrer" class="underline-offset-4 hover:text-fg hover:underline">
+                          {cert.title}
+                        </a>
+                      ) : (
+                        cert.title
+                      )}
+                      {cert.issuer && <span class="text-subtle"> · {cert.issuer}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
+      </section>
+    )
+  }
+  {certificates.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, "\\u003c")} />}
 </Layout>

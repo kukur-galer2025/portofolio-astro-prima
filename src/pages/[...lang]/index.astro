@@ -13,6 +13,7 @@ import Testimonials from "../../components/Testimonials.astro";
 import { bestGraduate, experiences, profile, services, skillGroups, socials } from "../../data/profile";
 import { getCounts, getProjects } from "../../lib/sanity";
 import { icon } from "../../lib/icons";
+import { formatDurationLong } from "../../lib/period";
 import { getLang, langPaths, localize, pick, tr } from "../../i18n";
 import { useT } from "../../i18n/ui";
 
@@ -33,6 +34,7 @@ const c = pick(lang, {
     viewProjects: "Lihat Proyek",
     cv: "Lihat CV",
     location: "Lokasi",
+    studied: "Lulus dalam",
     gpaBadge: "IPK Lulusan",
     graduateOf: `Lulusan ${profile.education.shortInstitution}`,
     tech: "Teknologi",
@@ -55,6 +57,7 @@ const c = pick(lang, {
     viewProjects: "View Projects",
     cv: "View CV",
     location: "Location",
+    studied: "Graduated in",
     gpaBadge: "Graduate GPA",
     graduateOf: `${profile.education.shortInstitution} Graduate`,
     tech: "Technologies",
@@ -112,6 +115,13 @@ const techs = skillGroups.flatMap((g) => g.items);
           >
             <Fragment set:html={icon("Trophy", "h-3.5 w-3.5")} />
             {tr(bestGraduate.short, lang)}
+          </a>
+          <a
+            href="#pendidikan"
+            class="animate-fade-up inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition-colors [animation-delay:200ms] hover:bg-accent-soft"
+          >
+            <Fragment set:html={icon("Timer", "h-3.5 w-3.5")} />
+            {c.studied} {formatDurationLong(profile.education.studyMonths, lang)}
           </a>
         </div>
 

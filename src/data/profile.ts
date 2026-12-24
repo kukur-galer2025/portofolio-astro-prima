@@ -51,8 +51,8 @@ export const profile = {
   } as L,
   about: [
     {
-      id: "Saya fresh graduate S1 Informatika Universitas Jenderal Soedirman (UNSOED) dengan IPK 3.94 dan predikat Lulusan Terbaik Fakultas Teknik. Sebagai web developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
-      en: "I'm a fresh Informatics graduate of Universitas Jenderal Soedirman (UNSOED) with a GPA of 3.94, named Best Graduate of the Faculty of Engineering. As a web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
+      id: "Saya fresh graduate S1 Informatika Universitas Jenderal Soedirman (UNSOED) yang lulus dalam 3 tahun 3 bulan dengan IPK 3.94 dan predikat Lulusan Terbaik Fakultas Teknik. Sebagai web developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
+      en: "I'm a fresh Informatics graduate of Universitas Jenderal Soedirman (UNSOED). I finished my degree in 3 years and 3 months with a GPA of 3.94 and was named Best Graduate of the Faculty of Engineering. As a web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
     },
     {
       id: "Pengalaman mengoordinasikan laboratorium, memimpin organisasi mahasiswa, dan mengelola proyek telah mengasah kemampuan saya dalam manajemen proyek, mentoring teknis, dan pemecahan masalah secara kolaboratif. Saya selalu menempatkan pemahaman kebutuhan pengguna di depan sebelum menulis kode.",
@@ -65,6 +65,8 @@ export const profile = {
     shortInstitution: "UNSOED",
     city: "Purwokerto",
     gpa: "3.94",
+    /** Masa studi dalam bulan (3 tahun 3 bulan); masa studi normal S1 = 48 bulan. */
+    studyMonths: 39,
     graduated: true,
   },
 };
@@ -575,12 +577,6 @@ const ASASI_NATIONAL: L = { id: "Acara Nasional ASASI", en: "ASASI National Even
 /** `date` is "YYYY", "YYYY-MM" or "YYYY-MM-DD". Event titles are kept in their original language. */
 export const volunteerItems: { title: L; date: string; organizer: L; file: string }[] = [
   {
-    title: { id: "Staff Publik & Relasi", en: "Public Relations Staff" },
-    date: "2026",
-    organizer: { id: "Organisasi", en: "Organisation" },
-    file: "/panitia/sertifikat_organisasi.pdf",
-  },
-  {
     title: "Webinar: Cara Penulisan Proposal Hibah Penelitian Internasional",
     date: "2026-08-01",
     organizer: "Webinar Series ASASI",
@@ -597,6 +593,12 @@ export const volunteerItems: { title: L; date: string; organizer: L; file: strin
     date: "2026-07-18",
     organizer: "Webinar Series ASASI",
     file: "/panitia/Sertifikat_PANITIA_Prima_Dzaky_Hibatulloh (2) copy.pdf",
+  },
+  {
+    title: { id: "Staf Divisi Publik & Relasi, Periode 2025/2026", en: "Public Relations Staff, 2025/2026 Term" },
+    date: "2026-05-28",
+    organizer: "Unsoed Football Club",
+    file: "/panitia/sertifikat_organisasi.pdf",
   },
   {
     title: "Kupas Tuntas Perhitungan AK Dosen: Kenaikan Jabatan LK ke Guru Besar",

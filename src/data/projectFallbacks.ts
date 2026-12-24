@@ -14,7 +14,7 @@ export const projectFallbacks: Record<
     description:
       "Platform pariwisata Indikasi Geografis (GI) Indonesia untuk menjelajahi destinasi, produk khas, gastronomi, dan pengalaman autentik daerah — dilengkapi peta interaktif, layanan B2B, dan pemesanan perjalanan dwibahasa.",
   },
-  "Sistem Sewa Pinjam Barang PinjemDong": {
+  "Sistem Sewa Pinjam Barang PinjemLur": {
     description:
       "Platform sewa barang — dari kamera profesional hingga perlengkapan camping — dengan katalog, paket hemat, keranjang, serta verifikasi identitas dan deposit agar transaksi aman.",
   },
@@ -69,7 +69,7 @@ export const projectFallbacks: Record<
 export const projectDescriptionsEn: Record<string, string> = {
   "GI Tourism":
     "A tourism platform for Indonesia's Geographical Indication (GI) regions to explore destinations, signature products, gastronomy, and authentic local experiences — with an interactive map, B2B services, and bilingual trip booking.",
-  "Sistem Sewa Pinjam Barang PinjemDong":
+  "Sistem Sewa Pinjam Barang PinjemLur":
     "An item rental platform — from professional cameras to camping gear — with a catalogue, bundle deals, a cart, plus identity verification and deposits to keep transactions safe.",
   "Smart Inventory System":
     "A web-based inventory app for Kedana Kedini to record and monitor stock centrally, with per-user login access.",
@@ -87,4 +87,9 @@ export const projectDescriptionsEn: Record<string, string> = {
     "Alumni portal of the Faculty of Animal Science, Unsoed (KAFAPET), with an alumni network and directory, career portal, articles, event calendar, and donations.",
   "Debt Tracking System":
     "Piusmart Executive: an accounts-receivable tracker — customer data, due-date status, period filters, receivables statistics, plus PDF printing and Excel export.",
+};
+
+/** Judul lama di Sanity → judul yang dipakai di situs. Kunci di atas memakai judul baru. */
+export const projectRenames: Record<string, string> = {
+  "Sistem Sewa Pinjam Barang PinjemDong": "Sistem Sewa Pinjam Barang PinjemLur",
 };

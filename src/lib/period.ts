@@ -44,6 +44,12 @@ export function formatPeriod(start: string, end: string | undefined, lang: Lang 
   return `${formatMonth(start, lang)} – ${end ? formatMonth(end, lang) : WORDS[lang].present}`;
 }
 
+/** 39 → "3 tahun 3 bulan" / "3 years 3 months" */
+export function formatDurationLong(months: number, lang: Lang = "id"): string {
+  const unit = (n: number, id: string, en: string) => (n ? `${n} ${lang === "id" ? id : n === 1 ? en : `${en}s`}` : "");
+  return [unit(Math.floor(months / 12), "tahun", "year"), unit(months % 12, "bulan", "month")].filter(Boolean).join(" ");
+}
+
 /** "1 thn 4 bln"; empty when a date has no month, since the length isn't known then. */
 export function durationBetween(start: string, end: string | undefined, lang: Lang = "id"): string {
   return [start, end].some((d) => d && !d.includes("-")) ? "" : formatDuration(monthsBetween(start, end), lang);

@@ -8,6 +8,7 @@ import SkillGrid from "../../components/SkillGrid.astro";
 import CtaBanner from "../../components/CtaBanner.astro";
 import { experiences, profile } from "../../data/profile";
 import { icon, type LucideName } from "../../lib/icons";
+import { formatDurationLong } from "../../lib/period";
 import { getLang, langPaths, pick, tr } from "../../i18n";
 import { useT } from "../../i18n/ui";
 
@@ -42,7 +43,7 @@ const facts: { icon: LucideName; label: string; value: string; note?: string; hr
     icon: "GraduationCap",
     label: c.education,
     value: `${tr(profile.education.degree, lang)}, ${profile.education.institution}`,
-    note: `${profile.education.graduated ? `${t("graduated")} · ` : ""}${t("gpa")} ${profile.education.gpa} / 4.00`,
+    note: `${profile.education.graduated ? `${t("graduated")} · ` : ""}${t("gpa")} ${profile.education.gpa} / 4.00 · ${formatDurationLong(profile.education.studyMonths, lang)}`,
   },
   { icon: "Mail", label: "Email", value: profile.email, href: `mailto:${profile.email}` },
 ];

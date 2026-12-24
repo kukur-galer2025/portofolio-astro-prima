@@ -240,6 +240,8 @@ export type Copyright = {
   /** Tanggal permohonan pencatatan. */
   date: string;
   number: string;
+  /** Judul proyek di halaman Proyek yang memakai karya ini. */
+  project?: string;
   creators: string[];
   /** Surat pencatatan, di public/hki/. Tutup dulu alamat rumah para pencipta sebelum dipasang. */
   proof: string;
@@ -251,6 +253,7 @@ export const copyrights: Copyright[] = [
     kind: { id: "Program Komputer", en: "Computer Program" },
     date: "2026-06-22",
     number: "001294874",
+    project: "Sistem Sewa Pinjam Barang PinjemLur",
     creators: ["Prima Dzaky Hibatulloh", "Dzaky Alfikri", "Fatimah Nurmawati", "Novia Rizky Aryani", "Fikry Mumtaz Pratama", "Rajendra Rangga Priyatama"],
     proof: "/hki/pinjemlur.jpg",
   },

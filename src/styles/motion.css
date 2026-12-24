@@ -332,6 +332,18 @@
   }
 }
 
+/* --- Study-period bar grows when revealed --------------------------- */
+.study-bar {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+  transform-origin: left;
+  transition: transform 1.4s var(--ease-out) 0.3s;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not(.is-revealed) .study-bar {
+    transform: scaleX(0);
+  }
+}
+
 /* --- Experience timeline rail draws down when revealed ------------- */
 .rail {
   transform-origin: top;
