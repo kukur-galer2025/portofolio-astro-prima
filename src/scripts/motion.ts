@@ -89,6 +89,18 @@ function initCountUp(): () => void {
   };
 }
 
+/** Endless decorative animations only run while they're near the viewport. */
+const ENDLESS = ".blob, .marquee-track, .glow-pulse, .animate-float, .dot-ping, .animate-ping";
+function initOffscreenPause(): () => void {
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) return () => {};
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting)),
+    { rootMargin: "80px" }
+  );
+  document.querySelectorAll(ENDLESS).forEach((el) => io.observe(el));
+  return () => io.disconnect();
+}
+
 /** Cursor-following glow on `.spotlight` cards (one delegated listener). */
 function onPointerMove(e: PointerEvent) {
   const target = e.target as Element | null;
@@ -131,7 +143,7 @@ let teardown: (() => void)[] = [];
 document.addEventListener("pointermove", onPointerMove, { passive: true });
 
 document.addEventListener("astro:page-load", () => {
-  teardown = [initReveal(), initCountUp(), initTilt()];
+  teardown = [initReveal(), initCountUp(), initTilt(), initOffscreenPause()];
 });
 
 document.addEventListener("astro:before-swap", () => {

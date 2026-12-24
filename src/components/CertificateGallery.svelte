@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowUpRight, FileText, Search } from "lucide-static";
   import { withClass } from "../lib/svg";
-  import { canPreviewPdf, isImageUrl as isImage } from "../lib/media";
+  import { isImageUrl as isImage } from "../lib/media";
   import type { Certificate } from "../lib/sanity";
 
   let { certificates, lang = "id" }: { certificates: Certificate[]; lang?: "id" | "en" } = $props();
@@ -48,11 +48,6 @@
   let category = $state("Semua");
   let query = $state("");
   let visible = $state(PAGE_SIZE);
-  // Decided in the browser after hydration; server HTML shows the lightweight icon placeholder.
-  let pdfPreview = $state(false);
-  $effect(() => {
-    pdfPreview = canPreviewPdf();
-  });
 
   const groupCounts = $derived.by(() => {
     const counts: Record<Group, number> = { Semua: certificates.length, "Hard Skills": 0, "Soft Skills": 0, Prestasi: 0 };
@@ -167,28 +162,20 @@
           rel={cert.fileUrl ? "noopener noreferrer" : undefined}
           class="card group flex flex-col overflow-hidden {cert.fileUrl ? 'spotlight lift' : ''}"
         >
-          <!-- Preview: icon always underneath as fallback (e.g. mobile browsers that can't render inline PDFs) -->
+          <!-- Preview: icon underneath as fallback for PDFs without a generated thumbnail (npm run thumbs) -->
           <div class="relative aspect-4/3 overflow-hidden border-b border-line bg-surface-2">
             <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-subtle">
               {@html withClass(FileText, "h-7 w-7")}
               {#if !isImage(cert.fileUrl)}<span class="font-mono text-[11px] tracking-wider">PDF</span>{/if}
             </div>
-            {#if cert.fileUrl && isImage(cert.fileUrl)}
+            {#if cert.thumbUrl}
               <img
-                src={cert.thumbUrl ?? cert.fileUrl}
+                src={cert.thumbUrl}
                 alt={cert.title}
                 loading="lazy"
                 decoding="async"
                 class="relative h-full w-full object-cover object-top"
               />
-            {:else if cert.fileUrl && pdfPreview}
-              <iframe
-                src="{cert.fileUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
-                title={cert.title}
-                loading="lazy"
-                tabindex="-1"
-                class="pointer-events-none absolute -inset-2.5 h-[calc(100%+20px)] w-[calc(100%+20px)] border-0"
-              ></iframe>
             {/if}
           </div>
 

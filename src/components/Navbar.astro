@@ -12,10 +12,12 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 const mobileItems = [...navItems, { label: t("nav.contact"), href: "/contact" }];
 ---
 
+<!-- Marks the top of the page: once it scrolls out of view, the header gets its border. -->
+<div id="page-top" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-2 w-px"></div>
 <header
   id="site-header"
   style="view-transition-name: site-header"
-  class="sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-200 data-elevated:border-line data-elevated:bg-bg/85 data-elevated:backdrop-blur-md"
+  class="sticky top-0 z-50 border-b border-transparent bg-bg transition-colors duration-200 data-elevated:border-line"
 >
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a href={localize("/", lang)} class="group flex shrink-0 items-center gap-2.5" aria-label={t("nav.home")}>
@@ -108,9 +110,16 @@ const mobileItems = [...navItems, { label: t("nav.contact"), href: "/contact" }]
     const menu = document.getElementById("mobile-nav");
     const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
     const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
-    if (!header || !menu || !menuBtn || !themeBtn) return;
+    const pageTop = document.getElementById("page-top");
+    if (!header || !menu || !menuBtn || !themeBtn || !pageTop) return;
 
-    const setElevated = () => header.toggleAttribute("data-elevated", window.scrollY > 8 || !menu.hidden);
+    // An observer instead of a scroll listener: reading scrollY on every scroll event forces a layout.
+    let scrolled = false;
+    const setElevated = () => header.toggleAttribute("data-elevated", scrolled || !menu.hidden);
+    const topObserver = new IntersectionObserver(([entry]) => {
+      scrolled = !entry.isIntersecting;
+      setElevated();
+    });
     const setMenu = (open: boolean) => {
       menu.hidden = !open;
       menuBtn.setAttribute("aria-expanded", String(open));
@@ -128,14 +137,13 @@ const mobileItems = [...navItems, { label: t("nav.contact"), href: "/contact" }]
     const desktop = window.matchMedia("(min-width: 1024px)");
     const onBreakpoint = () => desktop.matches && setMenu(false);
 
-    setElevated();
-    window.addEventListener("scroll", setElevated, { passive: true });
+    topObserver.observe(pageTop);
     document.addEventListener("keydown", onKey);
     desktop.addEventListener("change", onBreakpoint);
     document.addEventListener(
       "astro:before-swap",
       () => {
-        window.removeEventListener("scroll", setElevated);
+        topObserver.disconnect();
         document.removeEventListener("keydown", onKey);
         desktop.removeEventListener("change", onBreakpoint);
       },

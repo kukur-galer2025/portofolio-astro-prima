@@ -4,6 +4,10 @@
    (hidden reveal states are gated on `scripting: enabled`) and movement is
    switched off for visitors who prefer reduced motion.
    Pointer/scroll logic lives in src/scripts/motion.ts.
+
+   Performance rules: animate only `transform` and `opacity` (the GPU moves the
+   layer without repainting), never `filter`, `background-position` or a masked
+   element, and let motion.ts pause endless animations while they're off screen.
 =================================================================== */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -20,12 +24,10 @@
   from {
     opacity: 0;
     transform: translateY(12px);
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 .animate-fade-up {
@@ -37,12 +39,10 @@
   from {
     opacity: 0;
     transform: translateY(0.45em) rotate(2deg);
-    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 .word {
@@ -58,7 +58,6 @@
   [data-stagger] > :not(.is-revealed) {
     opacity: 0;
     transform: translateY(28px) scale(0.985);
-    filter: blur(6px);
   }
   [data-reveal="left"]:not(.is-revealed) {
     transform: translateX(-32px);
@@ -74,32 +73,21 @@
   [data-stagger] > :not(.reveal-done) {
     transition:
       opacity 0.8s var(--ease-out) var(--reveal-delay, 0ms),
-      transform 0.9s var(--ease-out) var(--reveal-delay, 0ms),
-      filter 0.8s var(--ease-out) var(--reveal-delay, 0ms);
+      transform 0.9s var(--ease-out) var(--reveal-delay, 0ms);
   }
+}
+
+/* --- Endless animations pause while off screen (class set by motion.ts) --- */
+.is-offscreen {
+  animation-play-state: paused !important;
 }
 
 /* --- Gradient text ------------------------------------------------ */
-@keyframes gradient-pan {
-  to {
-    background-position: 200% center;
-  }
-}
 .text-gradient {
-  background-image: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
-  background-size: 200% auto;
+  background-image: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gradient-pan 6s linear infinite;
-}
-
-/* A gradient word in an animated headline runs both animations. */
-.word.text-gradient {
-  animation:
-    word-in 0.8s var(--ease-out) both,
-    gradient-pan 6s linear infinite;
-  animation-delay: calc(120ms + var(--w, 0) * 55ms), 0s;
 }
 
 /* --- Hero backdrop: drifting colour blobs + dot grid ------------- */
@@ -123,24 +111,25 @@
 }
 .blob {
   position: absolute;
-  border-radius: 9999px;
-  filter: blur(72px);
-  opacity: 0.22;
+  /* Soft edge comes from the gradient: a real blur filter is far heavier to move. */
+  background: radial-gradient(closest-side, var(--blob), transparent);
+  scale: 1.7;
+  opacity: 0.18;
   will-change: transform;
 }
 :root[data-theme="dark"] .blob {
-  opacity: 0.16;
+  opacity: 0.18;
 }
 .blob-a {
-  background: var(--accent);
+  --blob: var(--accent);
   animation: drift-a 16s ease-in-out infinite;
 }
 .blob-b {
-  background: var(--accent-2);
+  --blob: var(--accent-2);
   animation: drift-b 19s ease-in-out infinite;
 }
 .blob-c {
-  background: var(--accent-3);
+  --blob: var(--accent-3);
   animation: drift-a 22s ease-in-out infinite reverse;
 }
 .dot-grid {
@@ -163,24 +152,15 @@
   animation: float 5s ease-in-out infinite;
 }
 
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .photo-glow {
   position: absolute;
-  inset: -2px;
-  border-radius: calc(1.5rem + 2px);
-  overflow: hidden;
+  inset: 0;
+  border-radius: 1.5rem;
   z-index: -1;
-}
-.photo-glow::before {
-  content: "";
-  position: absolute;
-  inset: -50%;
-  background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
-  animation: spin-slow 8s linear infinite;
+  box-shadow:
+    -10px -10px 36px -8px var(--accent),
+    10px -6px 36px -8px var(--accent-3),
+    8px 12px 36px -8px var(--accent-2);
 }
 
 /* Pointer-driven tilt; --rx/--ry are set by motion.ts */
@@ -288,7 +268,22 @@
   }
 }
 .marquee {
-  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  position: relative;
+}
+/* Faded edges: plain overlays, because masking a moving strip redraws it every frame. */
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10%;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--bg), transparent);
+  pointer-events: none;
+}
+.marquee::after {
+  inset: 0 0 0 auto;
+  background: linear-gradient(270deg, var(--bg), transparent);
 }
 .marquee-track {
   display: flex;
@@ -299,15 +294,7 @@
   animation-play-state: paused;
 }
 
-/* --- CTA banner: panning grid + glow ------------------------------ */
-@keyframes grid-pan {
-  to {
-    background-position: 32px 32px;
-  }
-}
-.grid-pan {
-  animation: grid-pan 4s linear infinite;
-}
+/* --- CTA banner: glow --------------------------------------------- */
 @keyframes glow-pulse {
   0%,
   100% {

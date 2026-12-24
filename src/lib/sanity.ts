@@ -26,7 +26,7 @@ export type Certificate = {
   issuer?: string;
   category?: string;
   fileUrl?: string;
-  /** Optimised preview (images only), filled in at build time. */
+  /** Static preview image, filled in at build time. */
   thumbUrl?: string;
 };
 

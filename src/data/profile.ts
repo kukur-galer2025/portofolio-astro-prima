@@ -9,6 +9,7 @@ import { brand, icon, linkedin, type LucideName } from "../lib/icons";
 import type { L } from "../i18n";
 
 import photo from "../assets/fotoku.jpg";
+import posterBestGraduate from "../assets/awards/lulusan-terbaik-ft.jpg";
 import logoAmania from "../assets/logos/logo-amania.webp";
 import logoLabIf from "../assets/logos/lab-if.jpg";
 import logoEdutech from "../assets/logos/edutech.png";
@@ -57,6 +58,28 @@ export const profile = {
     city: "Purwokerto",
     gpa: "3.94",
     graduated: true,
+  },
+};
+
+/** Best-graduate award, with the Instagram post that announced it. */
+export const bestGraduate = {
+  title: { id: "Lulusan Terbaik Fakultas Teknik", en: "Best Graduate, Faculty of Engineering" } as L,
+  short: { id: "Lulusan Terbaik FT UNSOED", en: "Best Graduate, UNSOED Engineering" } as L,
+  text: {
+    id: "Meraih predikat lulusan terbaik tingkat fakultas di Universitas Jenderal Soedirman sebagai mahasiswa S1 Informatika angkatan 2023.",
+    en: "Named best graduate at faculty level at Universitas Jenderal Soedirman, as an Informatics student (2023 intake).",
+  } as L,
+  period: { id: "Desember 2026", en: "December 2026" } as L,
+  post: {
+    url: "https://www.instagram.com/p/Dg-fGbjk1WT/",
+    account: "bemftunsoed",
+    accountName: "BEM Fakultas Teknik Unsoed",
+    date: "2026-12-15",
+    image: posterBestGraduate,
+    imageAlt: {
+      id: "Poster ucapan BEM FT Unsoed: Prima Dzaky H., IF'23, IPK 3,94, Lulusan Terbaik Fakultas Teknik",
+      en: "BEM FT Unsoed congratulations poster: Prima Dzaky H., Informatics 2023, GPA 3.94, Best Graduate of the Faculty of Engineering",
+    } as L,
   },
 };
 

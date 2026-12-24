@@ -4,6 +4,7 @@ import PageHeader from "../../components/PageHeader.astro";
 import { volunteerItems } from "../../data/profile";
 import { icon } from "../../lib/icons";
 import { formatDate } from "../../lib/period";
+import { pdfThumb } from "../../lib/thumbs";
 import { getLang, langPaths, pick, tr } from "../../i18n";
 
 export const getStaticPaths = langPaths;
@@ -39,15 +40,9 @@ const c = pick(lang, {
                 <Fragment set:html={icon("FileText", "h-7 w-7")} />
                 <span class="font-mono text-[11px] tracking-wider">PDF</span>
               </div>
-              <iframe
-                hidden
-                data-pdf-src={`${encodeURI(item.file)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-                title={tr(item.title, lang)}
-                loading="lazy"
-                tabindex="-1"
-                aria-hidden="true"
-                class="pointer-events-none absolute -inset-2.5 h-[calc(100%+20px)] w-[calc(100%+20px)] border-0"
-              />
+              {pdfThumb(item.file) && (
+                <img src={pdfThumb(item.file)} alt="" loading="lazy" decoding="async" class="relative h-full w-full object-cover object-top" />
+              )}
             </div>
             <div class="flex flex-1 flex-col p-5">
               <p class="font-mono text-xs text-subtle">{formatDate(item.date, lang)}</p>
@@ -63,16 +58,3 @@ const c = pick(lang, {
     </div>
   </section>
 </Layout>
-
-<script>
-  import { canPreviewPdf } from "../../lib/media";
-
-  // Only attach PDF previews where the browser can render them inline (not on most phones).
-  document.addEventListener("astro:page-load", () => {
-    if (!canPreviewPdf()) return;
-    document.querySelectorAll<HTMLIFrameElement>("iframe[data-pdf-src]").forEach((frame) => {
-      frame.src = frame.dataset.pdfSrc!;
-      frame.hidden = false;
-    });
-  });
-</script>

@@ -5,6 +5,7 @@ import PageHeader from "../../components/PageHeader.astro";
 import CertificateGallery from "../../components/CertificateGallery.svelte";
 import { getCertificates, type Certificate } from "../../lib/sanity";
 import { isImageUrl } from "../../lib/media";
+import { pdfThumb } from "../../lib/thumbs";
 import { getLang, langPaths, pick } from "../../i18n";
 
 export const getStaticPaths = langPaths;
@@ -33,7 +34,8 @@ const raw = await getCertificates();
 // but images uploaded as plain files (cdn.sanity.io/files/…) can't — those are optimised here.
 const certificates: Certificate[] = await Promise.all(
   raw.map(async (c) => {
-    if (!c.fileUrl || !isImageUrl(c.fileUrl)) return c;
+    if (!c.fileUrl) return c;
+    if (!isImageUrl(c.fileUrl)) return { ...c, thumbUrl: pdfThumb(c.fileUrl) };
     if (c.fileUrl.includes("/images/")) return { ...c, thumbUrl: `${c.fileUrl}?w=640&q=70&fm=webp` };
     try {
       const img = await getImage({ src: c.fileUrl, inferSize: true, width: 640, format: "webp", quality: 70 });
