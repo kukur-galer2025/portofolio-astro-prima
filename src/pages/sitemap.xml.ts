@@ -2,7 +2,7 @@
 import type { APIRoute } from "astro";
 import { LANGS, localize } from "../i18n";
 
-const PAGES = ["/", "/about", "/projects", "/achievements", "/volunteer", "/services", "/contact", "/cv"];
+const PAGES = ["/", "/about", "/projects", "/achievements", "/volunteer", "/leadership", "/services", "/contact", "/cv"];
 
 export const GET: APIRoute = ({ site }) => {
   const abs = (path: string) => new URL(path, site).href;

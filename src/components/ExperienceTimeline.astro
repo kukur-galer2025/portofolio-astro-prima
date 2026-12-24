@@ -2,7 +2,7 @@
 // LinkedIn-style experience list: one row per employer; several roles at the same employer
 // are shown as a nested timeline with a connecting rail.
 import { experienceSpan, type Experience } from "../data/profile";
-import { formatDuration, monthsBetween, periodWithDuration } from "../lib/period";
+import { durationBetween, periodWithDuration } from "../lib/period";
 import { getLang, tr } from "../i18n";
 import CompanyLogo from "./CompanyLogo.astro";
 import CurrentBadge from "./CurrentBadge.astro";
@@ -48,7 +48,7 @@ const T = (v?: Parameters<typeof tr>[0]) => (v ? tr(v, lang) : undefined);
               <>
                 <h3 class="font-semibold tracking-tight sm:text-lg">{exp.company}</h3>
                 <p class="text-sm">
-                  {[T(exp.type), formatDuration(monthsBetween(span.start, span.end), lang)].filter(Boolean).join(" · ")}
+                  {[T(exp.type), durationBetween(span.start, span.end, lang)].filter(Boolean).join(" · ")}
                 </p>
                 {meta(T(exp.location))}
 

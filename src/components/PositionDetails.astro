@@ -51,3 +51,11 @@ const skills = position.skills ?? [];
     </div>
   )
 }
+
+{
+  position.proof && (
+    <a href={encodeURI(position.proof)} target="_blank" rel="noopener noreferrer" class="link-arrow mt-2">
+      {t("proof")} <Fragment set:html={icon("ArrowUpRight", "h-3.5 w-3.5")} />
+    </a>
+  )
+}

@@ -25,14 +25,14 @@ const mobileItems = [...navItems, { label: t("nav.contact"), href: "/contact" }]
       <span class="text-sm font-semibold tracking-tight">{profile.shortName}</span>
     </a>
 
-    <nav class="hidden items-center gap-1 lg:flex" aria-label={t("nav.main")}>
+    <nav class="hidden items-center lg:flex xl:gap-1" aria-label={t("nav.main")}>
       {
         navItems.map((item) => (
           <a
             href={localize(item.href, lang)}
             aria-current={isActive(item.href) ? "page" : undefined}
             class:list={[
-              "relative isolate rounded-full px-3.5 py-2 text-sm transition-colors",
+              "relative isolate rounded-full px-2.5 py-2 text-sm whitespace-nowrap transition-colors xl:px-3.5",
               isActive(item.href) ? "font-medium text-fg" : "text-muted hover:bg-surface-2/60 hover:text-fg",
             ]}
           >

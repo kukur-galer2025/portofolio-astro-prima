@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { githubSvg } from "../data/profile";
 import { icon } from "../lib/icons";
 import { sanityImage, type Project } from "../lib/sanity";
@@ -17,7 +18,15 @@ const primaryLink = project.demoLink || project.githubLink;
 <article class="card spotlight lift group flex flex-col overflow-hidden">
   <div class="relative aspect-16/10 overflow-hidden border-b border-line bg-surface-2">
     {
-      project.imageUrl ? (
+      project.cover ? (
+        <Image
+          src={project.cover}
+          alt={`${t("project.preview")} ${project.title}`}
+          widths={[400, 640, 900]}
+          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+          class="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+        />
+      ) : project.imageUrl ? (
         <img
           src={sanityImage(project.imageUrl, 900)}
           alt={`${t("project.preview")} ${project.title}`}

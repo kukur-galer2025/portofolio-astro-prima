@@ -1,4 +1,4 @@
-// Work-period helpers for "YYYY-MM" strings, formatted the way LinkedIn does
+// Work-period helpers for "YYYY-MM" (or just "YYYY") strings, formatted the way LinkedIn does
 // ("Jul 2026 – Saat ini · 5 bln" / "Jul 2026 – Present · 5 mos"). Months are counted inclusively.
 // Durations of ongoing roles are computed at build time.
 import type { Lang } from "../i18n";
@@ -24,7 +24,7 @@ function today() {
 
 export function formatMonth(ym: string, lang: Lang = "id"): string {
   const { y, m } = parse(ym);
-  return `${MONTHS[lang][m - 1]} ${y}`;
+  return m ? `${MONTHS[lang][m - 1]} ${y}` : String(y);
 }
 
 export function monthsBetween(start: string, end?: string): number {
@@ -44,9 +44,15 @@ export function formatPeriod(start: string, end: string | undefined, lang: Lang 
   return `${formatMonth(start, lang)} – ${end ? formatMonth(end, lang) : WORDS[lang].present}`;
 }
 
+/** "1 thn 4 bln"; empty when a date has no month, since the length isn't known then. */
+export function durationBetween(start: string, end: string | undefined, lang: Lang = "id"): string {
+  return [start, end].some((d) => d && !d.includes("-")) ? "" : formatDuration(monthsBetween(start, end), lang);
+}
+
 /** "Jul 2026 – Saat ini · 5 bln" */
 export function periodWithDuration(start: string, end: string | undefined, lang: Lang = "id"): string {
-  return `${formatPeriod(start, end, lang)} · ${formatDuration(monthsBetween(start, end), lang)}`;
+  const period = start === end ? formatMonth(start, lang) : formatPeriod(start, end, lang);
+  return [period, durationBetween(start, end, lang)].filter(Boolean).join(" · ");
 }
 
 /** "2026-08-01" → "01 Agt 2026" / "01 Aug 2026"; "2026" stays "2026". */

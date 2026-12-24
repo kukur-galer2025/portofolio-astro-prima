@@ -31,7 +31,7 @@ const c = pick(lang, {
     certs: (n: number) => `${n}+ sertifikat & penghargaan`,
     certsText: "Pembelajaran berkelanjutan di luar perkuliahan",
     vol: (n: number) => `${n} kegiatan kepanitiaan`,
-    volText: "Organisasi & acara nasional bersama ASASI dan IndoCEISS",
+    volText: "Organisasi & acara bersama ASASI, IndoCEISS, Unsoed FC, dan HMIF",
     thesis: "Tugas Akhir",
     results: "Hasil pengujian",
   },
@@ -45,7 +45,7 @@ const c = pick(lang, {
     certs: (n: number) => `${n}+ certificates & awards`,
     certsText: "Continuous learning beyond the curriculum",
     vol: (n: number) => `${n} event committees`,
-    volText: "Organisations & national events with ASASI and IndoCEISS",
+    volText: "Organisations & events with ASASI, IndoCEISS, Unsoed FC, and HMIF",
     thesis: "Undergraduate Thesis",
     results: "Test results",
   },
@@ -53,7 +53,7 @@ const c = pick(lang, {
 
 // Highlights are derived from existing profile data, so they stay in sync with it.
 const lab = experiences.find((e) => e.company.includes("Laboratorium"));
-const internship = experiences.find((e) => e.type && tr(e.type, "id") === "Magang");
+const internship = experiences.find((e) => e.company.includes("Pertamina"));
 const courseName = (title: Parameters<typeof tr>[0]) =>
   tr(title, lang).replace(/^Asisten Praktikum /, "").replace(/ Lab Assistant$/, "");
 

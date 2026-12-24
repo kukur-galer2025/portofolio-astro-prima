@@ -30,21 +30,29 @@ export const profile = {
   name: "Prima Dzaky Hibatulloh",
   shortName: "Prima Dzaky",
   handle: "@zakypatra",
-  role: "Full-Stack Web Developer & IT Consultant",
+  /** Shown under the name and as the About headline. */
+  role: "Fresh Graduate & Full-Stack Web Developer",
+  /** Job title without the status, for search engines. */
+  jobTitle: "Full-Stack Web Developer",
   location: { id: "Purwokerto, Jawa Tengah", en: "Purwokerto, Central Java, Indonesia" } as L,
   city: "Purwokerto",
   email: "primadzakyhibatulloh@gmail.com",
   phone: "+62 878-6427-0595",
   photo,
   available: true,
+  /** Opening line of the hero paragraph. */
+  status: {
+    id: "Fresh graduate S1 Informatika UNSOED & Full-Stack Web Developer.",
+    en: "Fresh Informatics graduate of UNSOED & Full-Stack Web Developer.",
+  } as L,
   intro: {
     id: "Saya membantu bisnis dan institusi merancang strategi digital sekaligus membangun aplikasinya dari nol — mulai dari antarmuka yang rapi hingga arsitektur back-end yang andal dan teroptimasi.",
     en: "I help businesses and institutions shape their digital strategy and build the applications behind it from scratch — from clean interfaces to reliable, well-optimised back-end architecture.",
   } as L,
   about: [
     {
-      id: "Saya lulusan S1 Informatika Universitas Jenderal Soedirman (UNSOED) dengan IPK 3.94. Sebagai Konsultan IT & Web Developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
-      en: "I graduated in Informatics from Universitas Jenderal Soedirman (UNSOED) with a GPA of 3.94. As an IT consultant and web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
+      id: "Saya fresh graduate S1 Informatika Universitas Jenderal Soedirman (UNSOED) dengan IPK 3.94 dan predikat Lulusan Terbaik Fakultas Teknik. Sebagai web developer, saya menikmati keseluruhan proses perancangan sistem: dari riset kebutuhan dan desain UI/UX, hingga arsitektur back-end dan database. Fokus saya adalah solusi digital yang responsif, cepat, dan tepat sasaran.",
+      en: "I'm a fresh Informatics graduate of Universitas Jenderal Soedirman (UNSOED) with a GPA of 3.94, named Best Graduate of the Faculty of Engineering. As a web developer, I enjoy the whole process of designing a system: from requirements research and UI/UX design to back-end and database architecture. My focus is digital solutions that are responsive, fast, and on target.",
     },
     {
       id: "Pengalaman mengoordinasikan laboratorium, memimpin organisasi mahasiswa, dan mengelola proyek telah mengasah kemampuan saya dalam manajemen proyek, mentoring teknis, dan pemecahan masalah secara kolaboratif. Saya selalu menempatkan pemahaman kebutuhan pengguna di depan sebelum menulis kode.",
@@ -129,6 +137,7 @@ export const navItems: { label: L; href: string }[] = [
   { label: { id: "Proyek", en: "Projects" }, href: "/projects" },
   { label: { id: "Sertifikat", en: "Certificates" }, href: "/achievements" },
   { label: "Volunteer", href: "/volunteer" },
+  { label: { id: "Organisasi & Publikasi", en: "Leadership & Research" }, href: "/leadership" },
   { label: { id: "Layanan", en: "Services" }, href: "/services" },
 ];
 
@@ -155,7 +164,7 @@ export const testimonials: Testimonial[] = [];
 
 /**
  * One entry per employer. A single role is a one-item `positions` list; several roles at the
- * same place are shown LinkedIn-style as a nested timeline. Dates are "YYYY-MM"; leave `end`
+ * same place are shown LinkedIn-style as a nested timeline. Dates are "YYYY-MM" (or "YYYY" if the month is unknown); leave `end`
  * empty for a role you still hold. Entries are sorted automatically (ongoing first, newest first).
  */
 export type Position = {
@@ -166,6 +175,8 @@ export type Position = {
   type?: L;
   description?: L;
   skills?: string[];
+  /** Certificate file under /public, linked from the role. */
+  proof?: string;
 };
 
 export type Experience = {
@@ -175,7 +186,7 @@ export type Experience = {
   type?: L;
   location?: L;
   /** One-line summary, used where space is tight (CV). */
-  summary: L;
+  summary?: L;
   positions: Position[];
 };
 
@@ -200,7 +211,18 @@ const experienceData: Experience[] = [
       id: "Web Programmer di Asosiasi Akademisi dan Saintis Indonesia (ASASI) NTB.",
       en: "Web Programmer at the Indonesian Association of Academics and Scientists (ASASI) NTB.",
     },
-    positions: [{ title: "Web Programmer", start: "2026-11" }],
+    positions: [
+      {
+        title: "Web Programmer",
+        start: "2026-11",
+        end: "2026-12",
+        description: {
+          id: "Mengembangkan, memelihara, dan menyempurnakan platform web asosiasi (asasi.or.id).",
+          en: "Developed, maintained, and enhanced the association's web platform (asasi.or.id).",
+        },
+        skills: ["Laravel", "Livewire"],
+      },
+    ],
   },
   {
     company: "Laboratorium Informatika UNSOED",
@@ -215,9 +237,10 @@ const experienceData: Experience[] = [
       {
         title: { id: "Asisten Praktikum Pemrograman Website", en: "Web Programming Lab Assistant" },
         start: "2026-07",
+        end: "2026-12",
         description: {
           id: "Membimbing mahasiswa memahami arsitektur fundamental pengembangan web modern serta menyusun materi praktikum yang berorientasi pada standar industri.",
-          en: "Guiding students through the fundamental architecture of modern web development and preparing lab material aligned with industry standards.",
+          en: "Guided students through the fundamental architecture of modern web development and prepared lab material aligned with industry standards.",
         },
         skills: ["HTML", "CSS", "PHP"],
       },
@@ -246,18 +269,19 @@ const experienceData: Experience[] = [
   {
     company: "Amania Indonesia",
     logo: logoAmania,
-    type: "Full-time",
+    type: { id: "Magang", en: "Internship" },
     summary: {
       id: "Memimpin perencanaan dan eksekusi proyek digital lintas divisi.",
-      en: "Leading the planning and delivery of cross-division digital projects.",
+      en: "Led the planning and delivery of cross-division digital projects.",
     },
     positions: [
       {
-        title: "Project Manager",
+        title: "Project Manager Intern",
         start: "2026-03",
+        end: "2026-11",
         description: {
           id: "Memimpin perencanaan dan eksekusi strategis untuk berbagai proyek digital, memastikan siklus pengembangan berjalan tepat waktu dengan standar kualitas tinggi. Bertanggung jawab dalam orkestrasi tim lintas divisi untuk menyelaraskan solusi teknis dengan target bisnis perusahaan.",
-          en: "Leading the strategic planning and execution of digital projects, keeping development cycles on schedule and to a high quality bar. Responsible for orchestrating cross-division teams to align technical solutions with the company's business goals.",
+          en: "Led the strategic planning and execution of digital projects, keeping development cycles on schedule and to a high quality bar. Responsible for orchestrating cross-division teams to align technical solutions with the company's business goals.",
         },
         skills: ["Project Planning", "Project Management"],
       },
@@ -603,5 +627,17 @@ export const volunteerItems: { title: L; date: string; organizer: L; file: strin
     date: "2026-05-02",
     organizer: ASASI_NATIONAL,
     file: "/panitia/Sertifikat_PANITIA_Prima_Dzaky_Hibatulloh (1).pdf",
+  },
+  {
+    title: "Soedirman National Football Competition (SNFC) 2025",
+    date: "2025-11-14",
+    organizer: { id: "UKM Unsoed FC · Staf Divisi Humas", en: "Unsoed FC · Public Relations Staff" },
+    file: "/panitia/snfc-2025.pdf",
+  },
+  {
+    title: "Informatics Championship 2024",
+    date: "2024-10-27",
+    organizer: { id: "HMIF UNSOED · Staf Divisi ATP", en: "HMIF UNSOED · Event, Transportation & Equipment Staff" },
+    file: "/panitia/informatics-championship-2024.pdf",
   },
 ];

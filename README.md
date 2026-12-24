@@ -30,6 +30,8 @@ npm run preview   # melihat hasil build
 | `src/scripts/motion.ts` | Animasi saat scroll, hitung angka, efek kursor |
 | `src/lib/sanity.ts` | Query ke Sanity |
 | `src/lib/period.ts` | Format tanggal & durasi kerja ("Jul 2026 – Saat ini · 5 bln") |
+| `src/data/organization.ts` | Isi halaman Organisasi & Publikasi |
+| `src/data/localProjects.ts` | Proyek yang disimpan di kode (tampil paling atas; gambar di `src/assets/projects/`) |
 | `src/data/projectFallbacks.ts` | Deskripsi cadangan proyek (isi Sanity diutamakan) + deskripsi bahasa Inggris |
 | `src/assets/` | Foto & logo (otomatis dioptimasi saat build) |
 | `public/` | Favicon, ikon aplikasi, `og.png` (gambar pratinjau link), PDF sertifikat kepanitiaan |

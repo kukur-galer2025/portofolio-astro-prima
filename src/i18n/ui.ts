@@ -4,7 +4,7 @@ import type { Lang } from ".";
 const id = {
   "meta.title": "Prima Dzaky Hibatulloh — Full-Stack Web Developer",
   "meta.description":
-    "Portofolio Prima Dzaky Hibatulloh, Full-Stack Web Developer & IT Consultant dari Purwokerto. Lulusan S1 Informatika UNSOED (IPK 3.94). Pengembangan web, sistem informasi, dan konsultasi IT.",
+    "Portofolio Prima Dzaky Hibatulloh, Full-Stack Web Developer dan fresh graduate S1 Informatika UNSOED (IPK 3.94), Lulusan Terbaik Fakultas Teknik. Pengembangan web, sistem informasi, dan konsultasi IT.",
   skip: "Lewati ke konten",
   "nav.home": "Beranda",
   "nav.main": "Navigasi utama",
@@ -28,6 +28,7 @@ const id = {
   more: "…lainnya",
   less: "Tampilkan lebih sedikit",
   skills: "Keahlian",
+  proof: "Lihat sertifikat",
   "project.preview": "Tampilan",
   "project.demo": "Lihat Demo",
   "project.code": "Kode",
@@ -39,7 +40,7 @@ const id = {
 const en: Record<keyof typeof id, string> = {
   "meta.title": "Prima Dzaky Hibatulloh — Full-Stack Web Developer",
   "meta.description":
-    "Portfolio of Prima Dzaky Hibatulloh, Full-Stack Web Developer & IT Consultant based in Purwokerto, Indonesia. Informatics graduate of UNSOED (GPA 3.94). Web development, information systems, and IT consulting.",
+    "Portfolio of Prima Dzaky Hibatulloh, Full-Stack Web Developer and fresh Informatics graduate of UNSOED, Indonesia (GPA 3.94), Best Graduate of the Faculty of Engineering. Web development, information systems, and IT consulting.",
   skip: "Skip to content",
   "nav.home": "Home",
   "nav.main": "Main navigation",
@@ -62,6 +63,7 @@ const en: Record<keyof typeof id, string> = {
   more: "…more",
   less: "Show less",
   skills: "Skills",
+  proof: "View certificate",
   "project.preview": "Screenshot of",
   "project.demo": "Live Demo",
   "project.code": "Code",

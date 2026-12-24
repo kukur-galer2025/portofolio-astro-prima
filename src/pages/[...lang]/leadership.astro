@@ -1,0 +1,114 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import ExperienceTimeline from "../../components/ExperienceTimeline.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { committees, leadership, publications } from "../../data/organization";
+import { icon } from "../../lib/icons";
+import { formatDate } from "../../lib/period";
+import { getLang, langPaths, pick, tr } from "../../i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = getLang(Astro.url);
+const c = pick(lang, {
+  id: {
+    title: "Organisasi & Publikasi",
+    meta: "Pengalaman kepemimpinan, organisasi, kepanitiaan, dan publikasi ilmiah Prima Dzaky Hibatulloh.",
+    eyebrow: "Organisasi & Publikasi",
+    heading: "Kepemimpinan, organisasi & riset",
+    text: "Peran saya memimpin dan mengelola tim di kampus maupun sekolah, serta makalah ilmiah yang saya ikut tulis dan presentasikan.",
+    jump: "Lompat ke bagian",
+    publications: { eyebrow: "Publikasi", title: "Makalah ilmiah", text: "Sebagai kontributor dan presenter." },
+    leadership: { eyebrow: "Kepemimpinan", title: "Pengalaman organisasi" },
+    committees: { eyebrow: "Kepanitiaan", title: "Panitia acara nasional", link: "Lihat sertifikat panitia" },
+    scope: { international: "Internasional", national: "Nasional" },
+    read: "Baca makalah",
+  },
+  en: {
+    title: "Leadership & Research",
+    meta: "Leadership, organisational, and committee experience and research papers of Prima Dzaky Hibatulloh.",
+    eyebrow: "Leadership & Research",
+    heading: "Leadership, organisations & research",
+    text: "My roles leading and managing teams at university and school, and the research papers I contributed to and presented.",
+    jump: "Jump to section",
+    publications: { eyebrow: "Publications", title: "Research papers", text: "As contributor and presenter." },
+    leadership: { eyebrow: "Leadership", title: "Organisational experience" },
+    committees: { eyebrow: "Committees", title: "National event committees", link: "View committee certificates" },
+    scope: { international: "International", national: "National" },
+    read: "Read the paper",
+  },
+});
+const sections = [
+  { id: "publikasi", label: c.publications.eyebrow, count: publications.length },
+  { id: "kepemimpinan", label: c.leadership.eyebrow, count: leadership.length },
+  { id: "kepanitiaan", label: c.committees.eyebrow, count: committees.length },
+];
+---
+
+<Layout title={c.title} description={c.meta}>
+  <PageHeader eyebrow={c.eyebrow} title={c.heading} description={c.text}>
+    <nav aria-label={c.jump} class="animate-fade-up mt-6 flex flex-wrap gap-2 [animation-delay:450ms]">
+      {
+        sections.map((s) => (
+          <a href={`#${s.id}`} class="btn-outline px-4! py-2!">
+            {s.label} <span class="font-mono text-xs text-subtle">{s.count}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </PageHeader>
+
+  <section id="publikasi" class="container-page scroll-mt-24">
+    <SectionHeading eyebrow={c.publications.eyebrow} title={c.publications.title} description={c.publications.text} />
+    <ol data-stagger class="space-y-4">
+      {
+        publications.map((p) => (
+          <li class="card spotlight flex gap-4 p-5 sm:gap-5 sm:p-7">
+            <span class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:inline-flex">
+              <Fragment set:html={icon("FileText", "h-5 w-5")} />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-subtle">
+                <span
+                  class:list={[
+                    "rounded-md px-2 py-0.5 text-xs font-medium",
+                    p.scope === "international" ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted",
+                  ]}
+                >
+                  {c.scope[p.scope]}
+                </span>
+                {p.event} · {formatDate(p.date, lang)}
+              </p>
+              <h3 lang="en" class="mt-2.5 leading-snug font-semibold tracking-tight text-pretty sm:text-lg">{p.title}</h3>
+              <p class="mt-2 text-sm text-muted">{tr(p.outlet, lang)}</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {p.topics.map((topic) => (
+                  <span class="tag">{topic}</span>
+                ))}
+              </div>
+              {p.url && (
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="link-arrow mt-4">
+                  {c.read} <Fragment set:html={icon("ArrowUpRight", "h-4 w-4")} />
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="kepemimpinan" class="container-page mt-24 scroll-mt-24">
+    <SectionHeading eyebrow={c.leadership.eyebrow} title={c.leadership.title} />
+    <ExperienceTimeline items={leadership} />
+  </section>
+
+  <section id="kepanitiaan" class="container-page mt-24 scroll-mt-24">
+    <SectionHeading eyebrow={c.committees.eyebrow} title={c.committees.title} href="/volunteer" linkLabel={c.committees.link} />
+    <ExperienceTimeline items={committees} />
+  </section>
+
+  <CtaBanner />
+</Layout>

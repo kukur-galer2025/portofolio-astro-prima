@@ -1,4 +1,7 @@
+import type { ImageMetadata } from "astro";
 import { createClient } from "@sanity/client";
+import { localProjects } from "../data/localProjects";
+import { tr } from "../i18n";
 import { certificateFixes, duplicateCertificates, localCertificates } from "../data/certificates";
 import { projectDescriptionsEn, projectFallbacks } from "../data/projectFallbacks";
 
@@ -15,6 +18,8 @@ export type Project = {
   title: string;
   description?: string;
   imageUrl?: string;
+  /** Cover stored in the repo (local projects) instead of imageUrl. */
+  cover?: ImageMetadata;
   techStack?: string[];
   demoLink?: string;
   githubLink?: string;
@@ -40,11 +45,10 @@ async function safeFetch<T>(query: string, fallback: T): Promise<T> {
   }
 }
 
-/** Projects, newest first. With lang "en", descriptions come from projectDescriptionsEn when available. */
+/** Local projects first, then Sanity's, newest first. With lang "en", descriptions come from projectDescriptionsEn when available. */
 export async function getProjects(limit?: number, lang: "id" | "en" = "id") {
-  const slice = limit ? `[0...${limit}]` : "";
   const projects = await safeFetch<Project[]>(
-    `*[_type == "project"] | order(_createdAt desc)${slice} {
+    `*[_type == "project"] | order(_createdAt desc) {
       _id, title, description, "imageUrl": image.asset->url, techStack, demoLink, githubLink
     }`,
     []
@@ -52,7 +56,8 @@ export async function getProjects(limit?: number, lang: "id" | "en" = "id") {
   const localized = projects
     .map(withFallback)
     .map((p) => (lang === "en" && projectDescriptionsEn[p.title] ? { ...p, description: projectDescriptionsEn[p.title] } : p));
-  return Promise.all(localized.map(hideDeadDemo));
+  const local: Project[] = localProjects.map((p) => ({ ...p, title: tr(p.title, lang), description: tr(p.description, lang) }));
+  return Promise.all([...local, ...localized].slice(0, limit).map(hideDeadDemo));
 }
 
 const demoStatus = new Map<string, Promise<boolean>>();
@@ -124,7 +129,7 @@ function withCertificateFix(c: Certificate): Certificate {
 
 export async function getCounts() {
   const [projects, certificates] = await Promise.all([safeFetch<number>(`count(*[_type == "project"])`, 0), getCertificates()]);
-  return { projects, certificates: certificates.length };
+  return { projects: projects + localProjects.length, certificates: certificates.length };
 }
 
 /** Sanity CDN image params (ignored on non-image file URLs). */
