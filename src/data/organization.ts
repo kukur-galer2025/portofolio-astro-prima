@@ -5,6 +5,7 @@ import logoAsasi from "../assets/logos/logo-asasi.webp";
 import logoUkm from "../assets/logos/ukm-olahraga-ft.webp";
 import logoUnsoedFc from "../assets/logos/unsoed-fc.webp";
 import logoHmc from "../assets/logos/hmc.webp";
+import logoHmif from "../assets/logos/hmif.webp";
 import logoSmkn2 from "../assets/logos/smkn2-cilacap.webp";
 
 /*
@@ -149,6 +150,7 @@ export const committees: Experience[] = [
   },
   {
     company: "Maskrab Makrab 2025 · HMIF",
+    logo: logoHmif,
     positions: [
       {
         title: { id: "Staf Divisi Keamanan", en: "Security Division Staff" },
@@ -164,6 +166,7 @@ export const committees: Experience[] = [
   },
   {
     company: "Informatics Championship 2024 · HMIF",
+    logo: logoHmif,
     positions: [
       {
         title: { id: "Staf Divisi Acara, Transportasi & Perlengkapan", en: "Event, Transportation & Equipment Division Staff" },
@@ -189,6 +192,8 @@ export type Publication = {
   /** Jurnal / prosiding tujuan. */
   outlet: L;
   date: string;
+  /** Pengganti teks tanggal, untuk acara lebih dari satu hari. */
+  dateLabel?: L;
   topics: string[];
   /** Link DOI / halaman makalah, diisi kalau sudah terbit. */
   url?: string;
@@ -200,9 +205,11 @@ export const publications: Publication[] = [
   {
     title: "A Dual-Agent LLM Architecture with Multimodal RAG for Adaptive E-Learning and Socratic Mentorship: A Case Study on Amania.id",
     scope: "international",
-    event: "ICIC 2026, APTIKOM",
+    event: "ICIC 2026, APTIKOM · Universitas Atma Jaya Yogyakarta",
     outlet: { id: "Prosiding IEEE Xplore, target terindeks Scopus", en: "IEEE Xplore proceedings, Scopus-targeted" },
-    date: "2026-10",
+    date: "2026-10-08",
+    dateLabel: { id: "8–9 Okt 2026", en: "8–9 Oct 2026" },
+    proof: "/publikasi/icic-2026-dual-agent-llm.png",
     topics: ["LLM", "Multimodal RAG", "E-Learning"],
   },
   {
@@ -224,5 +231,27 @@ export const publications: Publication[] = [
     date: "2026-10-24",
     proof: "/publikasi/seniko-2026-sentence-bert.pdf",
     topics: ["Sentence-BERT", "Recommender System", "NLP"],
+  },
+];
+
+export type Copyright = {
+  title: string;
+  kind: L;
+  /** Tanggal permohonan pencatatan. */
+  date: string;
+  number: string;
+  creators: string[];
+  /** Surat pencatatan, di public/hki/. Tutup dulu alamat rumah para pencipta sebelum dipasang. */
+  proof: string;
+};
+
+export const copyrights: Copyright[] = [
+  {
+    title: "PinjemLur: Platform Berbasis Web Layanan Peminjaman Barang di Purbalingga",
+    kind: { id: "Program Komputer", en: "Computer Program" },
+    date: "2026-06-22",
+    number: "001294874",
+    creators: ["Prima Dzaky Hibatulloh", "Dzaky Alfikri", "Fatimah Nurmawati", "Novia Rizky Aryani", "Fikry Mumtaz Pratama", "Rajendra Rangga Priyatama"],
+    proof: "/hki/pinjemlur.jpg",
   },
 ];
