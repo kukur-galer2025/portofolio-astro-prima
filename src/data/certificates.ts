@@ -166,6 +166,7 @@ export const duplicateCertificates: Record<string, string> = {
 export const certificateFiles: Record<string, string> = {
   UmGuD1IQAvVJaqcfkEvp61: "/sertifikat/peringkat-1-smkn2-cilacap-2023.pdf", // data pribadi siswa lain ditutup
   spHqqmydcEgMjkv8yFmzMn: "/sertifikat/kompetensi-tkro-2023.pdf", // NISN ditutup
+  ujiJCNc7eSweiC6Bkd8Kxh: "/sertifikat/finalis-gelora-pkm-2024.pdf", // NIP & NIM penandatangan ditutup
   spHqqmydcEgMjkv8y6Y1ew: "/sertifikat/web-security-buildwithangga.pdf", // file di Sanity rusak di bagian awal
 };
 
