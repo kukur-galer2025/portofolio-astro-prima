@@ -92,7 +92,6 @@ export const certificateFixes: Record<string, CertificateFix> = {
   UmGuD1IQAvVJaqcfkEvraT: { from: "Medali Emas Olimpiade Nasional Prestasi Akademik (ONPA) 2023 - Matematika", issuer: "Prestige" },
   UmGuD1IQAvVJaqcfkEvp61: { from: "Peringkat 1 Paralel SMKN 2 Cilacap", title: "Peringkat 1 Umum Kelas XII SMK Negeri 2 Cilacap 2022/2023", issuer: "SMK Negeri 2 Cilacap" },
   UmGuD1IQAvVJaqcfkEvpOz: { from: "Peserta Lomba Cipta Cerpen Nasional", title: "Peserta Lomba Poster dan Cerpen Tingkat Nasional", issuer: "Universitas Kristen Maranatha" },
-  spHqqmydcEgMjkv8yFmzMn: { from: "Sertifikat Kompetensi Keahlian", title: "Sertifikat Kompetensi Teknik Kendaraan Ringan Otomotif", issuer: "SMK Negeri 2 Cilacap & PT Armada International Motor Isuzu Cilacap" },
   spHqqmydcEgMjkv8y6XtMb: { from: "Digital Leadership", issuer: "Ekoji Academy" },
   UmGuD1IQAvVJaqcfk4htOr: { from: "Digital Mindset", issuer: "Ekoji Academy" },
   ujiJCNc7eSweiC6BkNlg5h: { from: "Digital Transformation", issuer: "Ekoji Academy" },
@@ -165,7 +164,6 @@ export const duplicateCertificates: Record<string, string> = {
 /** File pengganti untuk sertifikat Sanity: _id → file di public/. File aslinya di Sanity tidak dipakai di situs. */
 export const certificateFiles: Record<string, string> = {
   UmGuD1IQAvVJaqcfkEvp61: "/sertifikat/peringkat-1-smkn2-cilacap-2023.pdf", // data pribadi siswa lain ditutup
-  spHqqmydcEgMjkv8yFmzMn: "/sertifikat/kompetensi-tkro-2023.pdf", // NISN ditutup
   ujiJCNc7eSweiC6Bkd8Kxh: "/sertifikat/finalis-gelora-pkm-2024.pdf", // NIP & NIM penandatangan ditutup
   spHqqmydcEgMjkv8y6Y1ew: "/sertifikat/web-security-buildwithangga.pdf", // file di Sanity rusak di bagian awal
 };
