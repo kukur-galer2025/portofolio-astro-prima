@@ -1,4 +1,5 @@
 import { createClient } from "@sanity/client";
+import { certificateFixes, duplicateCertificates, localCertificates } from "../data/certificates";
 import { projectDescriptionsEn, projectFallbacks } from "../data/projectFallbacks";
 
 export const sanity = createClient({
@@ -91,20 +92,39 @@ function withFallback(p: Project): Project {
   };
 }
 
-export function getCertificates() {
-  return safeFetch<Certificate[]>(
-    `*[_type == "certificate"] | order(title asc) {
+/**
+ * Certificates shown on the site: Sanity entries with corrected titles and without duplicate copies,
+ * plus the local ones (see src/data/certificates.ts). Empty if Sanity can't be reached.
+ */
+export async function getCertificates(): Promise<Certificate[]> {
+  const raw = await safeFetch<Certificate[]>(
+    `*[_type == "certificate"] {
       _id, title, issuer, category, "fileUrl": coalesce(file.asset->url, image.asset->url)
     }`,
     []
   );
+  if (!raw.length) return [];
+  const ids = new Set(raw.map((c) => c._id));
+  return [...raw.filter((c) => !ids.has(duplicateCertificates[c._id])).map(withCertificateFix), ...localCertificates].sort((a, b) =>
+    a.title.localeCompare(b.title)
+  );
 }
 
-export function getCounts() {
-  return safeFetch<{ projects: number; certificates: number }>(
-    `{ "projects": count(*[_type == "project"]), "certificates": count(*[_type == "certificate"]) }`,
-    { projects: 0, certificates: 0 }
-  );
+function withCertificateFix(c: Certificate): Certificate {
+  const f = certificateFixes[c._id];
+  if (!f) return c;
+  const untouched = c.title === f.from;
+  return {
+    ...c,
+    title: (untouched && f.title) || c.title,
+    category: (untouched && f.category) || c.category,
+    issuer: c.issuer || f.issuer,
+  };
+}
+
+export async function getCounts() {
+  const [projects, certificates] = await Promise.all([safeFetch<number>(`count(*[_type == "project"])`, 0), getCertificates()]);
+  return { projects, certificates: certificates.length };
 }
 
 /** Sanity CDN image params (ignored on non-image file URLs). */

@@ -46,6 +46,8 @@ npm run preview   # melihat hasil build
 
 ## Catatan
 
+- Judul, kategori, dan penerbit sertifikat dikoreksi di `src/data/certificates.ts` (termasuk salinan ganda yang disembunyikan
+  dan sertifikat lokal di `public/sertifikat/`). Kalau judulnya sudah diperbaiki di Sanity, judul dari Sanity yang dipakai
 - Situs ini **statis**: setelah menambah proyek/sertifikat di Sanity, jalankan `npm run build` lagi
   (atau pasang *deploy hook* di Vercel/Netlify yang dipicu webhook Sanity). Durasi kerja yang masih
   berjalan juga baru bertambah setelah build ulang.
