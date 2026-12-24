@@ -635,6 +635,12 @@ export const volunteerItems: { title: L; date: string; organizer: L; file: strin
     file: "/panitia/snfc-2025.pdf",
   },
   {
+    title: "Maskrab Makrab 2025: United We Stand, United We Shine",
+    date: "2025",
+    organizer: { id: "HMIF UNSOED · Staf Divisi Keamanan", en: "HMIF UNSOED · Security Staff" },
+    file: "/panitia/makrab-hmif-2025.pdf",
+  },
+  {
     title: "Informatics Championship 2024",
     date: "2024-10-27",
     organizer: { id: "HMIF UNSOED · Staf Divisi ATP", en: "HMIF UNSOED · Event, Transportation & Equipment Staff" },

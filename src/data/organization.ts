@@ -138,6 +138,21 @@ export const committees: Experience[] = [
     ],
   },
   {
+    company: "Maskrab Makrab 2025 · HMIF",
+    positions: [
+      {
+        title: { id: "Staf Divisi Keamanan", en: "Security Division Staff" },
+        start: "2025",
+        end: "2025",
+        proof: "/panitia/makrab-hmif-2025.pdf",
+        description: {
+          id: "Bertugas di divisi keamanan pada acara Himpunan Mahasiswa Informatika bertema “United We Stand, United We Shine”.",
+          en: "Served in the security division at the Informatics Student Association event themed “United We Stand, United We Shine”.",
+        },
+      },
+    ],
+  },
+  {
     company: "Informatics Championship 2024 · HMIF",
     positions: [
       {
