@@ -5,6 +5,7 @@ import SectionHeading from "../../components/SectionHeading.astro";
 import ExperienceTimeline from "../../components/ExperienceTimeline.astro";
 import CtaBanner from "../../components/CtaBanner.astro";
 import { committees, leadership, publications } from "../../data/organization";
+import { profile } from "../../data/profile";
 import { icon } from "../../lib/icons";
 import { formatDate } from "../../lib/period";
 import { getLang, langPaths, pick, tr } from "../../i18n";
@@ -25,6 +26,7 @@ const c = pick(lang, {
     committees: { eyebrow: "Kepanitiaan", title: "Pengalaman panitia acara", link: "Lihat sertifikat panitia" },
     scope: { international: "Internasional", national: "Nasional" },
     read: "Baca makalah",
+    proof: "Lihat sertifikat pemakalah",
   },
   en: {
     title: "Leadership & Research",
@@ -38,6 +40,7 @@ const c = pick(lang, {
     committees: { eyebrow: "Committees", title: "Event committee experience", link: "View committee certificates" },
     scope: { international: "International", national: "National" },
     read: "Read the paper",
+    proof: "View presenter certificate",
   },
 });
 const sections = [
@@ -82,16 +85,32 @@ const sections = [
                 {p.event} · {formatDate(p.date, lang)}
               </p>
               <h3 lang="en" class="mt-2.5 leading-snug font-semibold tracking-tight text-pretty sm:text-lg">{p.title}</h3>
+              {p.authors && (
+                <p class="mt-2 text-sm text-pretty text-muted">
+                  {p.authors.map((name, i) => (
+                    <>{i > 0 && ", "}<span class:list={[name === profile.name && "font-medium text-fg"]}>{name}</span></>
+                  ))}
+                </p>
+              )}
               <p class="mt-2 text-sm text-muted">{tr(p.outlet, lang)}</p>
               <div class="mt-3 flex flex-wrap gap-1.5">
                 {p.topics.map((topic) => (
                   <span class="tag">{topic}</span>
                 ))}
               </div>
-              {p.url && (
-                <a href={p.url} target="_blank" rel="noopener noreferrer" class="link-arrow mt-4">
-                  {c.read} <Fragment set:html={icon("ArrowUpRight", "h-4 w-4")} />
-                </a>
+              {(p.url || p.proof) && (
+                <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  {p.url && (
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" class="link-arrow">
+                      {c.read} <Fragment set:html={icon("ArrowUpRight", "h-4 w-4")} />
+                    </a>
+                  )}
+                  {p.proof && (
+                    <a href={p.proof} target="_blank" rel="noopener noreferrer" class="link-arrow">
+                      {c.proof} <Fragment set:html={icon("ArrowUpRight", "h-4 w-4")} />
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </li>

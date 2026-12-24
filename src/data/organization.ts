@@ -2,6 +2,10 @@ import type { Experience } from "./profile";
 import type { L } from "../i18n";
 import logoLabIf from "../assets/logos/lab-if.jpg";
 import logoAsasi from "../assets/logos/logo-asasi.webp";
+import logoUkm from "../assets/logos/ukm-olahraga-ft.webp";
+import logoUnsoedFc from "../assets/logos/unsoed-fc.webp";
+import logoHmc from "../assets/logos/hmc.webp";
+import logoSmkn2 from "../assets/logos/smkn2-cilacap.webp";
 
 /*
  * Isi halaman "Organisasi & Publikasi". Format sama dengan pengalaman kerja di profile.ts;
@@ -26,6 +30,7 @@ export const leadership: Experience[] = [
   },
   {
     company: "UKM Olahraga Fakultas Teknik UNSOED",
+    logo: logoUkm,
     positions: [
       {
         title: { id: "Kepala Divisi Futsal", en: "Head of Futsal Division" },
@@ -40,6 +45,7 @@ export const leadership: Experience[] = [
   },
   {
     company: "Unsoed FC",
+    logo: logoUnsoedFc,
     location: { id: "Klub sepak bola Universitas Jenderal Soedirman", en: "Universitas Jenderal Soedirman football club" },
     positions: [
       {
@@ -56,6 +62,7 @@ export const leadership: Experience[] = [
   },
   {
     company: "Himpunan Mahasiswa Cilacap (HMC)",
+    logo: logoHmc,
     positions: [
       {
         title: { id: "Staf Pengembangan Sumber Daya Manusia", en: "Human Resource Development Staff" },
@@ -70,6 +77,7 @@ export const leadership: Experience[] = [
   },
   {
     company: "Ikatan Alumni Otomotif SMK Negeri 2 Cilacap",
+    logo: logoSmkn2,
     positions: [
       {
         title: { id: "Ketua", en: "Chair" },
@@ -83,6 +91,7 @@ export const leadership: Experience[] = [
   },
   {
     company: "SMK Negeri 2 Cilacap",
+    logo: logoSmkn2,
     positions: [
       {
         title: { id: "Koordinator & Pemain Ekstrakurikuler Futsal", en: "Futsal Extracurricular Coordinator and Player" },
@@ -124,6 +133,7 @@ export const committees: Experience[] = [
   },
   {
     company: "Soedirman National Football Competition (SNFC) 2025",
+    logo: logoUnsoedFc,
     positions: [
       {
         title: { id: "Staf Divisi Hubungan Masyarakat", en: "Public Relations Division Staff" },
@@ -171,6 +181,8 @@ export const committees: Experience[] = [
 
 export type Publication = {
   title: string;
+  /** Urutan penulis sesuai makalah / sertifikat. */
+  authors?: string[];
   scope: "international" | "national";
   /** Forum tempat makalah dipresentasikan. */
   event: string;
@@ -180,6 +192,8 @@ export type Publication = {
   topics: string[];
   /** Link DOI / halaman makalah, diisi kalau sudah terbit. */
   url?: string;
+  /** Sertifikat pemakalah, di public/publikasi/. */
+  proof?: string;
 };
 
 export const publications: Publication[] = [
@@ -193,18 +207,22 @@ export const publications: Publication[] = [
   },
   {
     title: "Hybrid Retrieval-Augmented Generation Architecture with Dynamic Transactional Data Integration for an Information Service Chatbot on an Integrated Digital Services Platform",
+    authors: ["Prima Dzaky Hibatulloh", "Nurul Hidayat", "Raditya Yusuf Ramadhan", "Hammas Harya Sena"],
     scope: "national",
     event: "SENIKO 2026",
     outlet: { id: "Jurnal mitra JUTIF (SINTA 2)", en: "Partner journal JUTIF (SINTA 2)" },
-    date: "2026-10",
+    date: "2026-10-24",
+    proof: "/publikasi/seniko-2026-hybrid-rag.pdf",
     topics: ["RAG", "Chatbot"],
   },
   {
     title: "Multilingual Sentence-BERT Content-Based News Recommender System for Supporting English Language Teaching Resource Discovery",
+    authors: ["Prima Dzaky Hibatulloh", "Nisa Roiyasa", "Nurul Hidayat", "Lasmedi Afuan", "Raditya Yusuf Ramadhan", "Hammas Harya Sena"],
     scope: "national",
     event: "SENIKO 2026",
     outlet: { id: "Jurnal mitra JUTIF (SINTA 2)", en: "Partner journal JUTIF (SINTA 2)" },
-    date: "2026-10",
+    date: "2026-10-24",
+    proof: "/publikasi/seniko-2026-sentence-bert.pdf",
     topics: ["Sentence-BERT", "Recommender System", "NLP"],
   },
 ];
