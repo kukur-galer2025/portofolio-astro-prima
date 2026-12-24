@@ -20,10 +20,7 @@ export const certificateFixes: Record<string, CertificateFix> = {
   ujiJCNc7eSweiC6BkNlfXN: { from: "Pengantar Big Data", issuer: "Ekoji Academy" },
   ujiJCNc7eSweiC6Bkcy6Gr: { from: "Sertifikat (Perlu Ditinjau)", title: "Basics of Cisco Networking", category: "Networking & Security", issuer: "LearnQuest" },
   spHqqmydcEgMjkv8y6YBTq: { from: "Laravel Additional Security", issuer: "Infosec" },
-  UmGuD1IQAvVJaqcfkEoAb3: { from: "Laravel Collection", issuer: "CODEPOLITAN" },
-  spHqqmydcEgMjkv8yFhK7H: { from: "Laravel Logging", issuer: "CODEPOLITAN" },
   UmGuD1IQAvVJaqcfk4i0mn: { from: "Laravel Protections", issuer: "Infosec" },
-  ujiJCNc7eSweiC6BkcyTw9: { from: "Laravel Security", issuer: "CODEPOLITAN" },
   UmGuD1IQAvVJaqcfk4iAE5: { from: "Laravel: Build RESTful API", title: "Secure Coding in Laravel (Specialization)", issuer: "Infosec" },
   ujiJCNc7eSweiC6BkNmXEf: { from: "Laravel: Configure, Validate, Authenticate and Authorize", issuer: "Infosec" },
   UmGuD1IQAvVJaqcfk4iJMP: { from: "Master Full-Stack Web Development with Laravel & PHP", issuer: "Board Infinity" },
@@ -165,6 +162,13 @@ export const duplicateCertificates: Record<string, string> = {
   UmGuD1IQAvVJaqcfkEnp3B: "UmGuD1IQAvVJaqcfk4ierZ", // 2025 C++ Programming: Beginners to Advanced for Developers
 };
 
+/** _id sertifikat Sanity yang sengaja tidak ditampilkan di situs. */
+export const hiddenCertificates = new Set([
+  "UmGuD1IQAvVJaqcfkEoAb3", // CODEPOLITAN – Laravel Collection
+  "spHqqmydcEgMjkv8yFhK7H", // CODEPOLITAN – Laravel Logging
+  "ujiJCNc7eSweiC6BkcyTw9", // CODEPOLITAN – Laravel Security
+]);
+
 /** Sertifikat yang filenya disimpan di public/sertifikat, bukan di Sanity. */
 export const localCertificates = [
   {
@@ -180,5 +184,47 @@ export const localCertificates = [
     issuer: "Pusat Layanan Tes Indonesia (PLTI) & HIMPSI",
     category: "Professional Development",
     fileUrl: "/sertifikat/tpda.pdf",
+  },
+  {
+    _id: "local-futsal-unaic",
+    title: "Juara 1 Futsal SMA/SMK se-Kabupaten Cilacap – UNAIC Championship I (2022)",
+    issuer: "UKM Olahraga Universitas Al-Irsyad Cilacap",
+    category: "Prestasi",
+    fileUrl: "/sertifikat/juara-1-futsal-unaic-2022.pdf",
+  },
+  {
+    _id: "local-pkl",
+    title: "Praktik Kerja Lapangan (PKL) Teknik Kendaraan Ringan Otomotif – Dinamo Elly Pasundan",
+    issuer: "SMK Negeri 2 Cilacap",
+    category: "Professional Development",
+    fileUrl: "/sertifikat/pkl-smkn2-cilacap-2022.pdf",
+  },
+  {
+    _id: "local-hardiknas",
+    title: "Webinar Hari Pendidikan Nasional 2024: Pemantapan Nilai-nilai Kebangsaan",
+    issuer: "Kolaborasi Dosen Nusantara (KDN) Kalimantan Selatan",
+    category: "Professional Development",
+    fileUrl: "/sertifikat/webinar-hardiknas-kdn-2024.pdf",
+  },
+  {
+    _id: "local-seeo",
+    title: "Seminar Nasional Kewirausahaan SEEO 2024",
+    issuer: "Soedirman Engineering Entrepreneurship Organization (SEEO)",
+    category: "Professional Development",
+    fileUrl: "/sertifikat/seminar-kewirausahaan-seeo-2024.pdf",
+  },
+  {
+    _id: "local-pkkm",
+    title: "Pengembangan Karakter dan Kepribadian Mahasiswa (PKKM) 2023 – Nilai 97,08 (A)",
+    issuer: "Universitas Jenderal Soedirman",
+    category: "Professional Development",
+    fileUrl: "/sertifikat/pkkm-unsoed-2023.pdf",
+  },
+  {
+    _id: "local-desain-hmif",
+    title: "Pelatihan Desain I 2024: Exporting Local Creativity to Take the Opportunity",
+    issuer: "Himpunan Mahasiswa Informatika (HMIF) UNSOED",
+    category: "Professional Development",
+    fileUrl: "/sertifikat/pelatihan-desain-hmif-2024.pdf",
   },
 ];

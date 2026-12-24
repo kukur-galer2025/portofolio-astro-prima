@@ -2,7 +2,7 @@ import type { ImageMetadata } from "astro";
 import { createClient } from "@sanity/client";
 import { localProjects } from "../data/localProjects";
 import { tr } from "../i18n";
-import { certificateFixes, duplicateCertificates, localCertificates } from "../data/certificates";
+import { certificateFixes, duplicateCertificates, hiddenCertificates, localCertificates } from "../data/certificates";
 import { projectDescriptionsEn, projectFallbacks, projectRenames } from "../data/projectFallbacks";
 
 export const sanity = createClient({
@@ -98,7 +98,7 @@ function withFallback(p: Project): Project {
 }
 
 /**
- * Certificates shown on the site: Sanity entries with corrected titles and without duplicate copies,
+ * Certificates shown on the site: Sanity entries with corrected titles, minus duplicate copies and hidden ones,
  * plus the local ones (see src/data/certificates.ts). Empty if Sanity can't be reached.
  */
 export async function getCertificates(): Promise<Certificate[]> {
@@ -110,9 +110,8 @@ export async function getCertificates(): Promise<Certificate[]> {
   );
   if (!raw.length) return [];
   const ids = new Set(raw.map((c) => c._id));
-  return [...raw.filter((c) => !ids.has(duplicateCertificates[c._id])).map(withCertificateFix), ...localCertificates].sort((a, b) =>
-    a.title.localeCompare(b.title)
-  );
+  const shown = raw.filter((c) => !hiddenCertificates.has(c._id) && !ids.has(duplicateCertificates[c._id]));
+  return [...shown.map(withCertificateFix), ...localCertificates].sort((a, b) => a.title.localeCompare(b.title));
 }
 
 function withCertificateFix(c: Certificate): Certificate {
